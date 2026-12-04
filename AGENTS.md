@@ -54,6 +54,15 @@ Two members require two advanced features. The user confirmed these owners:
 
 The user confirmed that the instructor approved the Statistics feature and that the project is ready to start. Record this as user-reported approval; do not invent additional approval details.
 
+### Confirmed two-person implementation split
+
+- Andrew Soleiman leads the calculation engine, API, server validation, topology/search verification, and Statistics. Primary ownership: `lib/`, calculation routes in `server.js`, calculation/API tests, and technical documentation.
+- Shawn Leyson leads the plain-JavaScript interface, Search and Filter, API client, result presentation, SVG diagrams, responsive/accessibility work, and interface test evidence. Primary ownership: `public/` and user-facing documentation.
+- Andrew defines and verifies statistics; Shawn integrates their presentation. Shawn owns filters end to end; Andrew enforces them on the server. Both cross-review calculations and diagram connectivity and must understand the full request path.
+- Deployment/access verification, test and Codex evidence logs, final integration, and the group demo are shared. Choose the deployment operator based on actual account access. Reports remain individually written and submitted. Planned ownership is not evidence of completed contributions.
+- Coordinate edits to shared files. Use short-lived task branches, push coherent checked changes to those branches, and have the other member review pull requests before merging to `main`. Preserve the existing fetch/integration/no-force-push rules; a task push is not an instruction to merge unfinished work.
+- Follow the phase handoffs and acceptance gates in `BUILD_PLAN.md`. Parallel work within a stage does not bypass required deployed verification before the next stage.
+
 ### Supported resistor values
 
 The user selected this fixed catalog for resistor calculations:
