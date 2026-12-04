@@ -19,4 +19,9 @@ Open http://localhost:3000. The page should display "Hello from the server".
 
 ## Deployment
 
-Public Vercel URL: pending setup and verification.
+Public Vercel URL: https://resistor-calculator-nu.vercel.app
+
+On December 3, 2026, direct HTTPS checks returned 200 for the page and
+`GET /api/hello`, with the expected greeting JSON. Manual phone/laptop rendering,
+the browser request/response, and automatic redeployment verification remain
+pending. See [TESTING.md](TESTING.md) for evidence and outstanding foundation gates.
