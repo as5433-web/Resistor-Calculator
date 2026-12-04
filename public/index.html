@@ -3,30 +3,66 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Find resistor networks that approximate a target resistance.">
     <title>Resistor Calculator</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
   </head>
   <body>
-    <main>
-      <h1>Resistor Calculator Website</h1>
-      <p id="server-message" role="status">Connecting to the server...</p>
+    <main class="page-shell">
+      <header class="page-header">
+        <p class="eyebrow">Electronics workbench</p>
+        <h1>Resistor Calculator</h1>
+        <p class="intro">Build a resistance close to your target using values from your parts drawer.</p>
+      </header>
+
+      <form id="calculator-form" novalidate>
+        <section class="panel target-panel" aria-labelledby="target-heading">
+          <div class="section-heading">
+            <span class="step">01</span>
+            <div><h2 id="target-heading">Set your target</h2><p>Choose a resistance and the limits for each suggested circuit.</p></div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="target-value">Target resistance</label>
+              <div class="input-with-unit">
+                <input id="target-value" name="target" type="number" min="0.1" max="10000000" step="any" placeholder="1500" required>
+                <select id="target-unit" aria-label="Target resistance unit"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select>
+              </div>
+              <small>0.1 Ω to 10 MΩ</small>
+            </div>
+            <div class="field">
+              <label for="max-resistors">Maximum resistors per circuit</label>
+              <select id="max-resistors" name="maxResistors">
+                <option>1</option><option>2</option><option>3</option><option value="4" selected>4</option>
+              </select>
+              <small>A result may use fewer than this maximum.</small>
+            </div>
+            <div class="field">
+              <label for="max-error">Maximum error</label>
+              <div class="input-with-unit"><input id="max-error" name="maxError" type="number" min="0" max="25" step="any" value="5"><span class="unit-label">%</span></div>
+              <small>Allowed range: 0–25%. Zero requests an exact match.</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel catalog-panel" aria-labelledby="catalog-heading">
+          <div class="section-heading">
+            <span class="step">02</span>
+            <div><h2 id="catalog-heading">Choose available values</h2><p>Enabled values can be reused as often as needed in one circuit.</p></div>
+          </div>
+          <div class="catalog-toolbar"><p id="selection-count" aria-live="polite">12 of 12 values selected</p><div class="toolbar-actions"><button type="button" class="text-button" id="select-all">Select all</button><button type="button" class="text-button" id="clear-all">Clear all</button></div></div>
+          <fieldset id="catalog-list" class="catalog-list"><legend class="visually-hidden">Permitted resistor values</legend></fieldset>
+          <p class="field-error" id="catalog-error" hidden>Select at least one resistor value.</p>
+        </section>
+
+        <div class="form-actions"><button type="reset" class="secondary-button">Reset defaults</button><button type="submit" class="primary-button" id="calculate-button">Find circuits <span aria-hidden="true">→</span></button></div>
+      </form>
+      <section class="results panel" aria-labelledby="results-heading">
+        <div class="section-heading"><span class="step">03</span><div><h2 id="results-heading">Your results</h2><p id="result-message" role="status" aria-live="polite">Set your limits, then find circuits.</p></div></div>
+        <div id="results-list"></div>
+      </section>
+      <footer>Ideal nominal resistance calculations. Real resistor tolerance and power ratings are not modeled.</footer>
     </main>
-    <script>
-      async function loadMessage() {
-        const output = document.getElementById('server-message');
-
-        try {
-          const response = await fetch('/api/hello');
-          if (!response.ok) {
-            throw new Error('Server request failed');
-          }
-          const data = await response.json();
-          output.textContent = data.message;
-        } catch (error) {
-          output.textContent = 'Unable to reach the server. Please refresh to try again.';
-        }
-      }
-
-      loadMessage();
-    </script>
   </body>
 </html>

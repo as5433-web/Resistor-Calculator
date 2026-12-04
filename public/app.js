@@ -1,0 +1,118 @@
+const resistorValues = [10, 100, 220, 330, 470, 1000, 2200, 4700, 10000, 47000, 100000, 1000000];
+const form = document.querySelector('#calculator-form');
+const catalog = document.querySelector('#catalog-list');
+const statusText = document.querySelector('#result-message');
+const resultsList = document.querySelector('#results-list');
+const submitButton = document.querySelector('#calculate-button');
+let requestNumber = 0;
+
+function displayValue(ohms) {
+  if (ohms >= 1000000) return `${ohms / 1000000} MΩ`;
+  if (ohms >= 1000) return `${ohms / 1000} kΩ`;
+  return `${ohms} Ω`;
+}
+
+resistorValues.forEach((value) => {
+  const label = document.createElement('label');
+  label.className = 'catalog-option';
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.name = 'enabledValues';
+  checkbox.value = String(value);
+  checkbox.checked = true;
+  const text = document.createElement('span');
+  text.textContent = displayValue(value);
+  label.append(checkbox, text);
+  catalog.append(label);
+});
+
+function selectedValues() {
+  return [...catalog.querySelectorAll('input:checked')].map((input) => Number(input.value));
+}
+
+function updateSelectionCount() {
+  const count = selectedValues().length;
+  document.querySelector('#selection-count').textContent = `${count} of ${resistorValues.length} values selected`;
+  document.querySelector('#catalog-error').hidden = count > 0;
+}
+
+function markInputsChanged() {
+  requestNumber += 1;
+  resultsList.replaceChildren();
+  statusText.textContent = 'Inputs changed. Find circuits to update your results.';
+  statusText.dataset.kind = '';
+}
+
+catalog.addEventListener('change', () => { updateSelectionCount(); markInputsChanged(); });
+document.querySelector('#select-all').addEventListener('click', () => {
+  catalog.querySelectorAll('input').forEach((input) => { input.checked = true; });
+  updateSelectionCount(); markInputsChanged();
+});
+document.querySelector('#clear-all').addEventListener('click', () => {
+  catalog.querySelectorAll('input').forEach((input) => { input.checked = false; });
+  updateSelectionCount(); markInputsChanged();
+});
+form.addEventListener('input', (event) => { if (event.target.name !== 'enabledValues') markInputsChanged(); });
+form.addEventListener('reset', () => setTimeout(() => { updateSelectionCount(); markInputsChanged(); }, 0));
+
+function addResult(result, index) {
+  const card = document.createElement('article');
+  card.className = 'result-card';
+  const heading = document.createElement('h3');
+  heading.textContent = index === 0 ? 'Best match' : `Option ${index + 1}`;
+  const stats = document.createElement('div');
+  stats.className = 'result-stats';
+  [[ 'Equivalent resistance', `${Number(result.equivalentResistanceOhms).toLocaleString()} Ω` ],
+   [ 'Error', `${Number(result.errorPercent).toFixed(3)}%` ],
+   [ 'Resistors', String(result.resistorCount) ]].forEach(([label, value]) => {
+    const item = document.createElement('div'); item.className = 'stat';
+    const caption = document.createElement('strong'); caption.textContent = label;
+    item.append(caption, document.createTextNode(value)); stats.append(item);
+  });
+  card.append(heading, stats);
+  resultsList.append(card);
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  updateSelectionCount();
+  const target = Number(document.querySelector('#target-value').value) * Number(document.querySelector('#target-unit').value);
+  const maxResistors = Number(document.querySelector('#max-resistors').value);
+  const maxErrorPercent = Number(document.querySelector('#max-error').value);
+  if (!Number.isFinite(target) || target < 0.1 || target > 10000000) {
+    statusText.textContent = 'Enter a target from 0.1 Ω through 10 MΩ.'; statusText.dataset.kind = 'error'; return;
+  }
+  if (selectedValues().length === 0) {
+    statusText.textContent = 'Select at least one resistor value to continue.'; statusText.dataset.kind = 'error';
+    document.querySelector('#catalog-error').hidden = false; catalog.querySelector('input').focus(); return;
+  }
+  if (!Number.isInteger(maxResistors) || maxResistors < 1 || maxResistors > 4 || !Number.isFinite(maxErrorPercent) || maxErrorPercent < 0 || maxErrorPercent > 25) {
+    statusText.textContent = 'Use 1–4 resistors and an error allowance from 0% to 25%.'; statusText.dataset.kind = 'error'; return;
+  }
+  const thisRequest = ++requestNumber;
+  resultsList.replaceChildren();
+  statusText.textContent = 'Searching the approved resistor values…'; statusText.dataset.kind = '';
+  submitButton.disabled = true;
+  try {
+    const response = await fetch('/api/calculate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ targetOhms: target, enabledValues: selectedValues(), maxResistors, maxErrorPercent })
+    });
+    const data = await response.json();
+    if (thisRequest !== requestNumber) return;
+    if (!response.ok) throw new Error(data.error?.message || 'The calculation request failed.');
+    if (!data.results?.length) {
+      statusText.textContent = data.message || 'No circuits matched these limits. Try enabling more values or adjusting the limits.';
+      statusText.dataset.kind = 'success'; return;
+    }
+    data.results.slice(0, 3).forEach(addResult);
+    statusText.textContent = `${Math.min(data.results.length, 3)} qualifying circuit${data.results.length === 1 ? '' : 's'} found.`;
+    statusText.dataset.kind = 'success';
+  } catch (error) {
+    if (thisRequest === requestNumber) { statusText.textContent = error.message || 'Unable to reach the calculator. Try again.'; statusText.dataset.kind = 'error'; }
+  } finally {
+    if (thisRequest === requestNumber) submitButton.disabled = false;
+  }
+});
+
+updateSelectionCount();
