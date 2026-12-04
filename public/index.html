@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resistor Calculator</title>
+  </head>
+  <body>
+    <main>
+      <h1>Resistor Calculator</h1>
+      <p id="server-message" role="status">Connecting to the server...</p>
+    </main>
+    <script>
+      async function loadMessage() {
+        const output = document.getElementById('server-message');
+
+        try {
+          const response = await fetch('/api/hello');
+          if (!response.ok) {
+            throw new Error('Server request failed');
+          }
+          const data = await response.json();
+          output.textContent = data.message;
+        } catch (error) {
+          output.textContent = 'Unable to reach the server. Please refresh to try again.';
+        }
+      }
+
+      loadMessage();
+    </script>
+  </body>
+</html>
