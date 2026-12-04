@@ -49,6 +49,10 @@ matched. HTTP status, deployed commit, and visible result cards were not supplie
 The returned 990 ms duration is close to the configured 1,000 ms search limit;
 further performance and coverage checks remain necessary.
 
+Andrew subsequently confirmed "yes, i see three result cards". The browser
+display step is now supported by user-reported evidence. HTTP status, deployed
+commit, phone layout, and rendered diagram connectivity remain unverified.
+
 Additional Codex error: after integrating the new interface, Codex still asked
 Andrew to look for `/api/hello` on page load. Andrew's Network screenshot showed
 only the document, stylesheet, and app script. Inspecting `public/app.js` showed

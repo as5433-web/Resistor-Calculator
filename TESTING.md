@@ -53,7 +53,7 @@ the assignment's minimum of 12 manually executed deployed cases.
 | F10 | Clean local installation/start | Make Node/npm available; install from package-lock with `npm ci`; run `npm start` using a free port 3000; open the page. | Installation succeeds and the documented starter runs. | PENDING; do not stop an existing server without coordinating. |
 | F11 | Laptop page / deployed | Open public URL on laptop; inspect page; refresh directly. | Readable page, successful refresh, greeting appears. | PENDING; browser automation reported no available browser. |
 | F12 | Phone page / deployed | Open public URL on phone; inspect and refresh. | Readable heading/status, no horizontal overflow, greeting appears. | PENDING. |
-| F13 | Browser → Express → browser / deployed | Enter 1500 ohms, submit Find circuits, inspect `POST /api/calculate` status/body and visible results. | 200, valid circuit JSON, corresponding results visibly rendered. | PARTIAL: user supplied successful search JSON; HTTP status and visible results not supplied. Current interface no longer calls `/api/hello`. |
+| F13 | Browser → Express → browser / deployed | Enter 1500 ohms, submit Find circuits, inspect `POST /api/calculate` status/body and visible results. | 200, valid circuit JSON, corresponding results visibly rendered. | User-confirmed functional flow: supplied search JSON followed by confirmation that three result cards are visible. Exact HTTP status and deployed commit remain unrecorded. Current interface no longer calls `/api/hello`. |
 | F14 | Connection failure / deployed | Block `/api/calculate` in browser developer tools, submit valid inputs; then unblock and resubmit. | Helpful failure message; results recover after unblocking. | PENDING. |
 | F17 | Automatic redeploy / Vercel | Observe a subsequent approved push to the configured deployment branch; match deployment commit and recheck page/route. | GitHub push triggers a successful deployment of that commit. | PENDING; pushing this task branch does not prove production redeployment. |
 
@@ -69,12 +69,18 @@ before treating the stage as complete.
 
 Following instructions to enter 1500 ohms and submit the deployed form, Andrew
 pasted a response containing three results and `3 qualifying circuits found.`
-The complete request payload, HTTP status, deployed commit, and visible result
-cards were not supplied. Do not infer these from the response body alone.
+Andrew subsequently confirmed: "yes, i see three result cards". This supplies
+user-reported evidence of the browser display step. The complete request payload,
+HTTP status, and deployed commit were not supplied. Do not infer these from the
+response body or visible card count alone.
 
 | ID | Item | Steps / evidence | Expected | Actual |
 | --- | --- | --- | --- | --- |
-| C01 | Mixed-network response and statistics | User submits the 1500-ohm example and supplies returned JSON; independently recalculate the three supplied structures using PowerShell arithmetic. | Correct equivalent resistance and percentage error; at most three results. | PASS for supplied response arithmetic: first `1000 + (1000 parallel 1000)` = 1500 ohms, 0%, three resistors; second `1000 + (1000 parallel 1000 parallel 1000000)` = 1499.7501249375312 ohms, 0.016658337497923035%, four resistors; third `2200 parallel (10 + 4700)` = 1499.5658465991316 ohms, approximately 0.02894356005789026%, three resistors. Browser display and status remain pending. |
+| C01 | Mixed-network response and statistics | User submits the 1500-ohm example and supplies returned JSON; independently recalculate the three supplied structures using PowerShell arithmetic. | Correct equivalent resistance and percentage error; at most three results. | PASS for supplied response arithmetic: first `1000 + (1000 parallel 1000)` = 1500 ohms, 0%, three resistors; second `1000 + (1000 parallel 1000 parallel 1000000)` = 1499.7501249375312 ohms, 0.016658337497923035%, four resistors; third `2200 parallel (10 + 4700)` = 1499.5658465991316 ohms, approximately 0.02894356005789026%, three resistors. Three visible result cards subsequently confirmed by the user; exact HTTP status remains unrecorded. |
+
+For C01, the user has now confirmed three visible result cards. Their individual
+displayed labels/statistics, schematic wiring, phone layout, and the HTTP status
+remain unverified; the arithmetic above checks the supplied response structures.
 
 Reported search metadata: 55,028 candidates and 990 ms. This is one supplied
 sample near the implementation's 1,000 ms limit, not proof of reliable worst-case
