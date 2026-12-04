@@ -38,6 +38,7 @@ function updateSelectionCount() {
 
 function markInputsChanged() {
   requestNumber += 1;
+  submitButton.disabled = false;
   resultsList.replaceChildren();
   statusText.textContent = 'Inputs changed. Find circuits to update your results.';
   statusText.dataset.kind = '';
@@ -70,7 +71,17 @@ function addResult(result, index) {
     item.append(caption, document.createTextNode(value)); stats.append(item);
   });
   card.append(heading, stats);
+  const structure = document.createElement('p');
+  structure.className = 'circuit-description';
+  structure.textContent = describeCircuit(result.circuit);
+  card.append(structure);
   resultsList.append(card);
+}
+
+function describeCircuit(circuit) {
+  if (circuit.type === 'resistor') return `${displayValue(circuit.ohms)} resistor`;
+  const connector = circuit.type === 'series' ? ' in series with ' : ' in parallel with ';
+  return circuit.children.map(describeCircuit).join(connector);
 }
 
 form.addEventListener('submit', async (event) => {
