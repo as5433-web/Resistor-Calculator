@@ -1,6 +1,6 @@
 # Resistor Calculator
 
-Semester project by Andrew Soleiman and Shawn Leyson. This starter serves a plain HTML page and requests a greeting from an Express server. Resistor calculations will be added in later stages.
+Semester project by Andrew Soleiman and Shawn Leyson. The calculator searches series, parallel, and mixed resistor networks using the approved catalog. Search filters let you set a target, allowed values, maximum of four resistors per circuit, and an error allowance from 0% to 25%.
 
 See [BUILD_PLAN.md](BUILD_PLAN.md) for the product scope, phased implementation roadmap, verification gates, and submission checklist. The plan describes future work; it does not mark features or tests as completed.
 
@@ -13,9 +13,11 @@ npm install
 npm start
 ```
 
-Open http://localhost:3000. The page should display "Hello from the server".
+Open http://localhost:3000 to use the calculator. Set `PORT` to use a different local port.
 
-`GET /api/hello` returns `{"message":"Hello from the server"}`.
+`POST /api/calculate` accepts `targetOhms`, `enabledValues`, `maxResistors`, and `maxErrorPercent`. It validates the request and returns up to three unique series-parallel circuit structures, with equivalent resistance, resistor count, and percentage error. The search is limited to 1,000,000 candidates and 1 second; an incomplete search returns 503 instead of an empty result. See [topology coverage and limits](docs/topology-coverage.md).
+
+`GET /api/hello` remains available as the initial server-route example.
 
 ## Deployment
 

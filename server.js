@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('node:path');
+const { searchCircuits } = require('./lib/search');
 
 const app = express();
 
@@ -21,7 +22,7 @@ app.post('/api/calculate', (req, res, next) => {
     return sendError(res, 415, 'UNSUPPORTED_MEDIA_TYPE', 'Send the request as application/json.');
   }
   return jsonBody(req, res, next);
-}, (req, res) => {
+}, (req, res, next) => {
   const body = req.body;
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return sendError(res, 400, 'INVALID_INPUT', 'Request body must be a JSON object.');
@@ -41,7 +42,17 @@ app.post('/api/calculate', (req, res, next) => {
   if (typeof maxErrorPercent !== 'number' || !Number.isFinite(maxErrorPercent) || maxErrorPercent < 0 || maxErrorPercent > 25) {
     return sendError(res, 400, 'INVALID_ERROR_LIMIT', 'Maximum error must be a finite number from 0 to 25 percent.');
   }
-  return sendError(res, 503, 'CALCULATOR_UNAVAILABLE', 'Search and filter settings are valid, but circuit search is not connected yet.');
+  try {
+    const search = searchCircuits({ targetOhms, enabledValues, maxResistors, maxErrorPercent });
+    return res.json({
+      results: search.results,
+      message: search.results.length ? `${search.results.length} qualifying circuit${search.results.length === 1 ? '' : 's'} found.` : 'No circuits matched these limits. Try enabling more values or adjusting the limits.',
+      search: { candidatesChecked: search.candidates, durationMs: search.durationMs }
+    });
+  } catch (error) {
+    if (error.code === 'SEARCH_LIMIT') return sendError(res, 503, 'SEARCH_LIMIT', error.message);
+    return next(error);
+  }
 });
 
 app.use((error, req, res, next) => {
@@ -53,6 +64,7 @@ app.use((error, req, res, next) => {
   return sendError(res, 500, 'INTERNAL_ERROR', 'The server could not process this request.');
 });
 
-app.listen(3000, () => {
-  console.log('Resistor Calculator running at http://localhost:3000');
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, () => {
+  console.log(`Resistor Calculator running at http://localhost:${port}`);
 });
