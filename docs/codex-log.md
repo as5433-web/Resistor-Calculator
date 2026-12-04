@@ -39,3 +39,21 @@ future implementation errors separately with their own detection and retest.
 - Browser controls reported no available browser. Phone/laptop rendering,
   JavaScript execution, and DevTools request evidence remain pending; direct HTTP
   checks are not replacements.
+
+## Follow-up response evidence — December 3, 2026
+
+Andrew supplied three real search results for the 1500-ohm example. Codex fetched
+and integrated remote main's connected search commit `a0ac6d6` and independently
+recalculated all three returned structures and percentage errors. Those values
+matched. HTTP status, deployed commit, and visible result cards were not supplied.
+The returned 990 ms duration is close to the configured 1,000 ms search limit;
+further performance and coverage checks remain necessary.
+
+Additional Codex error: after integrating the new interface, Codex still asked
+Andrew to look for `/api/hello` on page load. Andrew's Network screenshot showed
+only the document, stylesheet, and app script. Inspecting `public/app.js` showed
+the interface instead calls `/api/calculate` when the form is submitted. Codex
+corrected the instructions to use the target field and Find circuits button.
+Its subsequent 503 expectation also became outdated when remote main gained
+the connected search; the supplied successful response and latest source exposed
+that change. Future verification instructions must follow the current caller.
