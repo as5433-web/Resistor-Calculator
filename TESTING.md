@@ -31,6 +31,17 @@ All observations below were made December 3, 2026. HTTP probes used PowerShell
 | F08 | Public page / HTTPS | GET deployment `/`. | 200 with starter HTML. | PASS: 200; heading, viewport meta tag, status element, and greeting fetch call present in returned HTML. Rendering and JavaScript execution unverified. |
 | F09 | Public Express route / HTTPS | GET deployment `/api/hello`. | 200 with expected JSON. | PASS: 200; `{"message":"Hello from the server"}`. This is a direct route probe, not an observed browser request. |
 
+## User-confirmed access — December 3, 2026
+
+Andrew confirmed: "i own it, confirm. shawn has accepted" in response to the
+Vercel ownership and GitHub invitation questions. These are user-reported access
+confirmations, not observations of account settings by the agent.
+
+| ID | Item | Confirmed status | Remaining verification |
+| --- | --- | --- | --- |
+| F15 | Collaborator access / GitHub | Shawn accepted the repository collaborator invitation, confirmed by Andrew. | Exact permission role and a collaborator operation were not independently inspected. |
+| F16 | Hosting ownership / Vercel | Andrew owns the project and is the deployment operator, confirmed by Andrew. | Free setup, connected repository, and production branch settings remain unverified. |
+
 ## Pending foundation gates
 
 All rows are unexecuted. Record actual results, date, deployed URL/commit, tester,
@@ -44,8 +55,6 @@ the assignment's minimum of 12 manually executed deployed cases.
 | F12 | Phone page / deployed | Open public URL on phone; inspect and refresh. | Readable heading/status, no horizontal overflow, greeting appears. | PENDING. |
 | F13 | Browser → Express → browser / deployed | Open DevTools Network, reload, inspect `GET /api/hello` status/body and visible greeting. | 200, expected JSON, greeting visibly replaces loading message. | PENDING; HTTP success alone does not pass this gate. |
 | F14 | Connection failure / deployed | Block `/api/hello` in browser developer tools and reload; then unblock and reload. | Helpful failure message; greeting recovers after unblocking. | PENDING. |
-| F15 | Collaborator access / GitHub | Confirm Shawn accepted the invitation and can access the repository with the intended role. | Both members have appropriate access. | PENDING; unauthenticated repository metadata cannot verify membership. |
-| F16 | Hosting ownership / Vercel | Confirm project owner/operator, free setup, connected repository, and production branch in project settings. | Concrete deployment operator and connection confirmed. | PENDING; a reachable URL does not establish account access or plan. |
 | F17 | Automatic redeploy / Vercel | Observe a subsequent approved push to the configured deployment branch; match deployment commit and recheck page/route. | GitHub push triggers a successful deployment of that commit. | PENDING; pushing this task branch does not prove production redeployment. |
 
 Phases 1–2 remain open until manual deployed observations are recorded. Core
