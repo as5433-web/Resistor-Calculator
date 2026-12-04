@@ -52,7 +52,7 @@ the assignment's minimum of 12 manually executed deployed cases.
 | --- | --- | --- | --- | --- |
 | F10 | Clean local installation/start | Make Node/npm available; install from package-lock with `npm ci`; run `npm start` using a free port 3000; open the page. | Installation succeeds and the documented starter runs. | PENDING; do not stop an existing server without coordinating. |
 | F11 | Laptop page / deployed | Open public URL on laptop; inspect page; refresh directly. | Readable page, successful refresh, greeting appears. | PENDING; browser automation reported no available browser. |
-| F12 | Phone page / deployed | Open public URL on phone; inspect and refresh. | Readable heading/status, no horizontal overflow, greeting appears. | PENDING. |
+| F12 | Phone page / deployed | Open public URL on phone and use the calculator. | Usable calculator form and results at phone size. | USER-REPORTED PASS: Andrew confirmed "the site works for mobile". Exact viewport, screenshot, and detailed refresh/overflow observations not supplied. Applies to the earlier deployed build, not the new engine branch. |
 | F13 | Browser → Express → browser / deployed | Enter 1500 ohms, submit Find circuits, inspect `POST /api/calculate` status/body and visible results. | 200, valid circuit JSON, corresponding results visibly rendered. | User-confirmed functional flow: supplied search JSON followed by confirmation that three result cards are visible. Exact HTTP status and deployed commit remain unrecorded. Current interface no longer calls `/api/hello`. |
 | F14 | Connection failure / deployed | Block `/api/calculate` in browser developer tools, submit valid inputs; then unblock and resubmit. | Helpful failure message; results recover after unblocking. | PENDING. |
 | F17 | Automatic redeploy / Vercel | Observe a subsequent approved push to the configured deployment branch; match deployment commit and recheck page/route. | GitHub push triggers a successful deployment of that commit. | PENDING; pushing this task branch does not prove production redeployment. |
@@ -98,3 +98,54 @@ invalid requests, phone layouts, both advanced features, malformed/empty/oversiz
 requests, no solution, and topology/performance limits. Record failures and
 retests without replacing their original history. At least 12 cases must actually
 be executed manually on the deployed application before submission.
+
+## Andrew's engine verification task — December 3, 2026
+
+Branch: `andrew/engine-verification`. Base: the foundation evidence branch with
+remote main's `a0ac6d6` integrated. Scope: `lib/`, server testability/response
+metadata, backend tests/benchmark, and related documentation. No `public/` files
+were authored as part of this task. Remote main's compatible SVG renderer
+(`c30331f`) was subsequently integrated. Dependencies: Shawn reviews response/
+circuit compatibility; both members verify SVG diagrams. Deployment and review
+remain shared tasks.
+
+Local automated checks ran with VS Code's bundled Node 24.22.3, using
+`ELECTRON_RUN_AS_NODE=1` and the installed `Code.exe`, with the checked-out
+dependencies already present. Command arguments: `--test test/search.test.js
+test/api.test.js`. This does not verify `npm ci`, a standalone Node installation,
+or the deployed branch. Standard commands for an installed Node/npm environment
+are `npm test` and `npm run benchmark`.
+
+| ID | Executed local check | Expected | Actual |
+| --- | --- | --- | --- |
+| L01 | Single, series, parallel, mixed, four-resistor and repeated-value fixtures | Correct resistance within count limit | PASS |
+| L02 | Independently enumerate valid multigraphs through four edges and compare runtime topology sets | Exact set equality | PASS: counts 1, 2, 4, 11; 18 total |
+| L03 | Compare valued graph counts with independent enumeration using 100/220 ohms | No missing/duplicated component-valued graphs | PASS for each maximum 1–4 |
+| L04 | Every two-value assignment to runtime templates vs independent nodal solver | Equivalent resistance agrees | PASS |
+| L05 | Exhaustive independent best-match comparisons for six targets | Best error and result count agree; distinct result graphs | PASS |
+| L06 | Zero tolerance, boundary roundoff, and meaningful off-boundary error | Only numerical roundoff allowed | PASS |
+| L07 | No match, full catalog, reversed selection order, result statistics/components | Deterministic, at most three qualifying results; nodal agreement | PASS |
+| L08 | Inject assignment/time budget exhaustion and unsupported count | Controlled SEARCH_LIMIT or validation exception | PASS |
+| L09 | HTTP page, greeting, wrong-method requests, calculation and no match | 200/404 as appropriate; truthful results | PASS using an ephemeral local listener; exported Express handler also checked |
+| L10 | Empty/malformed/primitive/oversized JSON and unsupported content type | Consistent 400/413/415 JSON errors without stack traces | PASS |
+| L11 | Every API field: missing, wrong types, catalog, ranges, duplicate values; valid bounds/counts | Reject invalid; accept supported boundaries/counts | PASS |
+| L12 | Controlled search interruption and unexpected exception | 503 SEARCH_LIMIT, 500 generic error; no false empty success | PASS; local dependency injection only, no public debug route |
+
+Regression found: the earlier sorted-expression generator checked 17 networks
+with one allowed value through four resistors, whereas independent graph
+enumeration finds 18. The corrected template/graph-automorphism generator checks
+18. It preserves graph-distinct series layouts and deduplicates only graph
+isomorphisms with interchangeable terminals. Prior numeric examples still pass.
+
+Benchmark: template initialization 2.55 ms; full 12-value/four-resistor searches
+for targets 1500, 123, 0.1, 10,000,000, and 1500 ohms completed in approximately
+9.5–15.7 ms locally. Each attempted 235,308 assignments and evaluated 94,486 unique
+graphs. The two extreme targets correctly returned no match. Earlier engine
+measurements in this local session were 107–144 ms. These are not deployed
+performance or concurrency results. The user's earlier 990 ms response describes
+the earlier build only.
+
+Pending for this branch: Shawn's review, deployed smoke/latency checks, visible
+statistics/diagram connectivity, and phone/laptop regression checks. The required
+manual deployed acceptance matrix is still incomplete; L01–L12 do not substitute
+for its minimum 12 executed cases.

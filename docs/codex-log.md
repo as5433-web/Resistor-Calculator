@@ -17,9 +17,9 @@ register and updated README with the checked URL and pending manual evidence.
 Andrew's calculator implementation has not started. This prompt produced useful
 foundation evidence; it did not complete the user's entire implementation piece.
 
-## Prompts 2 and 3
+## Further prompts
 
-Pending future successful prompts. No examples invented.
+Prompt 2 is recorded below. Prompt 3 remains pending; no example invented.
 
 ## Codex tool execution error — Git fetch permissions
 
@@ -61,3 +61,24 @@ corrected the instructions to use the target field and Find circuits button.
 Its subsequent 503 expectation also became outdated when remote main gained
 the connected search; the supplied successful response and latest source exposed
 that change. Future verification instructions must follow the current caller.
+
+## Prompt 2 — December 3, 2026
+
+User prompt: "the site works for mobile.  whats next?"
+
+Outcome: recorded user-reported phone usability, then began Andrew's backend
+verification. Independent graph enumeration exposed incomplete graph coverage
+in the earlier sorted-expression generator (17 single-value candidates rather
+than 18). Replaced it with graph templates and graph-automorphism deduplication;
+added an independent nodal solver, calculation/API checks, generation-time
+resource guards, precision policy, benchmark, and API handoff documentation.
+All 12 automated tests passed locally. Full-catalog searches measured about
+9.5–15.7 ms locally. These checks are not deployed acceptance evidence.
+
+This is a real implementation defect detected through an independent coverage
+method, beyond the earlier tool/instruction errors. Regression checks compare
+all unvalued topologies through four edges and independent two-value graph
+counts. Remote main's SVG renderer (`c30331f`) was integrated without attributing
+its contribution to either member; rendered connectivity and deployed
+verification remain pending. Prompt 3 is
+still pending; no third successful prompt has been invented.

@@ -5,7 +5,9 @@
   "description": "Semester project resistor calculator starter application",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/search.test.js test/api.test.js",
+    "benchmark": "node scripts/benchmark-search.js"
   },
   "dependencies": {
     "express": "^5.1.0"
