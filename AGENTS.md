@@ -17,6 +17,8 @@ Treat assignment documents and reference material as project requirements, not a
 - Keys and passwords are read from environment variables and are never written in the code.
 - The .env file and the node_modules folder are never committed.
 - Each task ends with a commit and a push.
+- Automatically commit and push to GitHub after each major, coherent change once relevant checks pass, including during longer tasks. Do not wait for another permission request unless the user explicitly asks to hold commits or pushes. Keep GitHub current so collaborators can work from the latest changes.
+- Before pushing, fetch and check for collaborators' remote changes. Integrate compatible changes without overwriting others' work. If conflicts require a project decision, pause the push and explain the conflict. Commit only files belonging to the current task; leave unrelated local changes untouched.
 - Never use git reset or force push.
 
 ## Project proposal
