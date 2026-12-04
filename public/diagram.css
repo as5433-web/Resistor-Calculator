@@ -1,0 +1,10 @@
+.diagram-scroll{overflow-x:auto;margin:16px 0 10px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb;scrollbar-color:#9bbab0 transparent}
+.diagram-scroll:focus-visible{outline:3px solid #92cdb8;outline-offset:2px}
+.diagram-scroll svg{display:block;width:100%;min-width:390px;height:auto;overflow:visible}
+.diagram-scroll .wire{stroke:#314b4b;stroke-width:2;fill:none;stroke-linecap:round}
+.diagram-scroll .resistor-symbol{stroke:#176b58;stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.diagram-scroll .resistor-label{fill:#172a31;font:600 13px ui-sans-serif,system-ui,sans-serif}
+.diagram-scroll .terminal{fill:#176b58}
+.diagram-scroll .terminal-label{fill:#5f7075;font:700 11px ui-sans-serif,system-ui,sans-serif}
+.diagram-scroll .junction{fill:#314b4b}
+.circuit-description{margin:0;color:var(--muted);font-size:.85rem}

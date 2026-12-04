@@ -71,6 +71,7 @@ function addResult(result, index) {
     item.append(caption, document.createTextNode(value)); stats.append(item);
   });
   card.append(heading, stats);
+  card.append(renderCircuitDiagram(result.circuit, Number(result.equivalentResistanceOhms), Number(result.resistorCount)));
   const structure = document.createElement('p');
   structure.className = 'circuit-description';
   structure.textContent = describeCircuit(result.circuit);
