@@ -82,3 +82,13 @@ counts. Remote main's SVG renderer (`c30331f`) was integrated without attributin
 its contribution to either member; rendered connectivity and deployed
 verification remain pending. Prompt 3 is
 still pending; no third successful prompt has been invented.
+
+## Preview evidence follow-up — December 10, 2026
+
+Andrew supplied Vercel deployment details showing Ready / Preview for `e438903`,
+then a screenshot of the calculator at the preview URL with three result cards
+and SVG diagrams. The first diagram correctly shows a 1 kohm resistor in series
+with two parallel 1 kohm resistors. The screenshot retains all catalog values,
+maximum four resistors, and 5% error. Recorded a default-flow pass without
+claiming the requested 1-kohm-only / maximum-three / 0% fixture had been run.
+Review, further acceptance cases, and deployed timing remain pending.

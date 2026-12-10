@@ -145,7 +145,31 @@ measurements in this local session were 107–144 ms. These are not deployed
 performance or concurrency results. The user's earlier 990 ms response describes
 the earlier build only.
 
-Pending for this branch: Shawn's review, deployed smoke/latency checks, visible
-statistics/diagram connectivity, and phone/laptop regression checks. The required
+Pending as of December 3 for this branch: Shawn's review, deployed smoke/latency
+checks, visible statistics/diagram connectivity, and phone/laptop regression checks.
+See the December 10 evidence below for subsequent progress. The required
 manual deployed acceptance matrix is still incomplete; L01–L12 do not substitute
 for its minimum 12 executed cases.
+
+## Preview evidence — December 10, 2026
+
+Tester: Andrew, with screenshots supplied in this conversation. Preview URL:
+https://resistor-calculator-mlj6af76k-lj-and-sl.vercel.app
+
+The supplied Vercel Deployment Details screenshot identifies branch
+`andrew/engine-verification`, source commit `e438903`, Environment Preview, and
+Status Ready. This ties the observed preview to the engine revision. These are
+screenshots supplied by the user, not browser sessions operated by the agent.
+
+| ID | Item | Steps / supplied evidence | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| D01 | Preview build and deployment | Open PR checks and Vercel deployment details. | Successful deployment of the intended branch/commit. | PASS: screenshot shows Ready, Preview, source `e438903`; Andrew reports all checks correct. Build Logs also show one warning; its contents were not supplied, so no warning-free claim is made. |
+| D02 | Default calculator flow / desktop preview | Enter 1500 ohms with all 12 values, maximum 4 resistors and 5% error; submit Find circuits. | Up to three qualifying cards and schematics; exact mixed best match at 1500 ohms using three 1 kohm resistors. | PASS for the visible default flow: user reports site works as intended; screenshot shows the default inputs, three result cards, and the first schematic has one 1 kohm resistor in series with two parallel 1 kohm resistors (1500 ohms). Third schematic is partly below the screenshot; complete verification of all diagrams/statistics remains pending. |
+| D03 | Controlled mixed fixture / preview | Clear all values; enable only 1 kohm; target 1500 ohms; maximum 3 resistors; 0% error; submit. | Exact mixed circuit; 1500 ohms, 0% error, three resistors; no extra off-target results. | PENDING: D02 retains defaults and does not demonstrate these restricted inputs. |
+
+D02 supplies one manual deployed-preview flow, not completion of the required
+12-case matrix. Still pending: controlled series/parallel/mixed/no-match cases,
+invalid requests and failure states, this revision's phone check, deployed
+response timing, and Shawn's PR review. The original production URL has not been
+verified against this engine revision; a successful preview does not establish
+a production merge or production deployment.
