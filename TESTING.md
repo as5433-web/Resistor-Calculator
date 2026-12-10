@@ -176,19 +176,65 @@ screenshots supplied by the user, not browser sessions operated by the agent.
 | D11 | Empty catalog / preview browser validation | Restore target 1 kOhm; Clear all; submit. | Helpful selection validation; no result cards. | PASS: screenshot shows 0 of 12 values selected, inline "Select at least one resistor value", matching result-area validation, and visible focus on the first checkbox. |
 | D12 | Error above supported range / preview browser validation | Restore target 1 kOhm and only 1 kohm selected; set error to 26%; submit. | Reject out-of-range error allowance; no result cards. | PASS: screenshot shows 26% and validation requiring 1–4 resistors / 0–25% error; results absent. |
 
-D02 and D04–D12 supply ten manual deployed-preview cases (D09 user-reported), not completion of the required
-12-case matrix. Still pending: D03's specific maximum-three configuration,
-direct server-invalid requests and failure states, this revision's phone check, deployed
-response timing, and Shawn's PR review. The original production URL has not been
+D02 and D04–D12 supply ten manual deployed-preview cases (D09 user-reported).
+The 14 browser-script API cases below supplement those manual form checks;
+they are recorded separately rather than labeled as manual UI interactions.
+Still pending: D03's specific maximum-three UI configuration, other acceptance
+matrix cases and failure states, this revision's complete phone flow, and Shawn's
+PR review. The original production URL has not been
 verified against this engine revision; a successful preview does not establish
 a production merge or production deployment.
 
 Direct API browser checks can be run with `scripts/check-preview-api.js` in the
 preview page's DevTools Console. They bypass form validation and log expected /
-actual status, error code, and search timing. These are pending until actual
-output is inspected and recorded; the script itself is not execution evidence.
+actual status, error code, and search timing. The deployed run is recorded below;
+the script itself is not execution evidence.
 Its 14 requests were dry-run against an ephemeral local server on December 10;
 all passed after correcting the empty-body check to accept either documented
 invalid-input path (the JSON parser can normalize an empty body to an empty
 object, producing INVALID_TARGET rather than INVALID_INPUT). This is local
 utility verification only, not a deployed run.
+
+## Deployed API checks — December 10, 2026
+
+Andrew ran `scripts/check-preview-api.js` in the same immutable preview's browser
+Console and supplied a screenshot showing the tested origin, rows 0–13 all
+`passed: true`, expected/actual statuses, and `14/14 checks passed.` Source build:
+`e438903`; preview URL is listed above. These are script-assisted API requests
+manually initiated by the user, not further manual form interactions. Each row
+below has now actually executed against the deployment.
+
+Common valid JSON: targetOhms 1000, enabledValues [1000], maxResistors 1,
+maxErrorPercent 0. All use POST /api/calculate with application/json unless
+otherwise stated. Steps: run the console script, inspect the named row and its
+pass/status outcome. Each invalid case changes only the item listed.
+
+| ID | Item / request change | Expected | Actual |
+| --- | --- | --- | --- |
+| A01 | Single exact: common valid JSON | 200; one result, 1000 ohms, count 1, 0% error | PASS: actual 200 and result assertions passed |
+| A02 | Mixed: target 1500, maximum 3 | 200; one result, 1500 ohms, count 3, 0% error | PASS: actual 200 and result assertions passed; D03's UI configuration remains separate |
+| A03 | Full catalog: target 1500, all 12 values, maximum 4, error 5% | 200; three results, exact 1500-ohm best result, 235308 assignments | PASS: actual 200 and result/assignment assertions passed |
+| A04 | No solution: target 123 | 200 with empty results | PASS: actual 200 and empty-array assertion passed |
+| A05 | Negative target: -1 | 400 INVALID_TARGET | PASS: actual 400 and error-code assertion passed |
+| A06 | Count above cap: 5 | 400 INVALID_RESISTOR_LIMIT | PASS: actual 400 and error-code assertion passed |
+| A07 | Noncatalog value: [999] | 400 INVALID_CATALOG | PASS: actual 400 and error-code assertion passed |
+| A08 | Duplicate catalog values: [1000,1000] | 400 INVALID_CATALOG | PASS: actual 400 and error-code assertion passed |
+| A09 | Error above range: 26 | 400 INVALID_ERROR_LIMIT | PASS: actual 400 and error-code assertion passed |
+| A10 | Missing fields: {} | 400 INVALID_TARGET | PASS: actual 400 and error-code assertion passed |
+| A11 | Empty body | 400 INVALID_INPUT or INVALID_TARGET, according to parser normalization | PASS: actual 400 and accepted error-code assertion passed; screenshot truncates the exact code |
+| A12 | Malformed JSON: { | 400 MALFORMED_JSON | PASS: actual 400 and error-code assertion passed |
+| A13 | Oversized JSON: padding of 4200 x characters | 413 REQUEST_TOO_LARGE | PASS: actual 413 and error-code assertion passed |
+| A14 | Common valid JSON with text/plain | 415 UNSUPPORTED_MEDIA_TYPE | PASS: actual 415 and error-code assertion passed |
+
+Performance sample from A03: server search approximately 163.5 ms, request about
+232 ms. The first single-result request took about 445 ms end to end; its server
+search was under 1 ms. Do not attribute the difference to cold start without
+further evidence. This full-catalog sample is below the 1000 ms search limit;
+it does not prove worst-case/concurrent performance. The expected 400/413/415
+responses produce red browser Console entries; they are successful rejection
+tests, not unexpected failures.
+
+The screenshot also shows Chrome responsive emulation at 400 by 704 pixels with
+stacked target/count/error fields. This supports the visible upper form only;
+catalog, results, diagram scrolling, and a complete phone interaction are not
+shown. Final production/phone verification and Shawn's review remain pending.

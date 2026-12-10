@@ -92,3 +92,12 @@ with two parallel 1 kohm resistors. The screenshot retains all catalog values,
 maximum four resistors, and 5% error. Recorded a default-flow pass without
 claiming the requested 1-kohm-only / maximum-three / 0% fixture had been run.
 Review, further acceptance cases, and deployed timing remain pending.
+
+## Direct deployed API evidence — December 10, 2026
+
+Andrew ran the prepared browser-console script and reported "14/14 passed",
+with a screenshot of all 14 passing rows at the immutable engine preview.
+Recorded A01–A14 in TESTING.md, separating script-assisted API evidence from
+manual form tests. The full-catalog request reported approximately 163.5 ms
+search time and 232 ms request time. Expected invalid-request rejections were
+400, 413 and 415. These are observed results, not predictions from local tests.

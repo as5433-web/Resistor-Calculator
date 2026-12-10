@@ -1,7 +1,9 @@
 # Calculation API handoff
 
 This describes the implemented contract on `andrew/engine-verification` for
-Andrew/Shawn cross-review. It does not claim joint review or deployed acceptance.
+Andrew/Shawn cross-review. Fourteen API checks passed against preview build
+`e438903` on December 10, 2026; see TESTING.md A01–A14. Joint review and full
+production acceptance remain pending.
 
 `POST /api/calculate`, `Content-Type: application/json`, maximum 4 KiB body:
 
