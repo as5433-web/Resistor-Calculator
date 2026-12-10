@@ -274,10 +274,22 @@ component-valued graph with the source circuit across all 18 runtime topologies.
 Mixed branch orders and flat groups are also checked. This verifies emitted SVG
 geometry/connectivity, not browser pixels, CSS, or phone usability.
 
-D15 retest: PENDING on the new preview. Use the latest deployment linked from
-PR #1; the immutable e438903 URL will continue serving the old renderer. Recheck
-four visible separate parallel 1-kohm symbols, joined rails and A/B terminals,
-250 ohms, count 4, and 0% error; also smoke-check the 1500-ohm mixed fixture and
-phone rendering. At this point 12 manual UI cases are reported passing (including
-D09 user-reported), D15 is an observed failure, and 14 script-assisted API cases
-passed. The acceptance matrix remains incomplete despite that case count.
+### D15 deployed retest — PASS, December 10, 2026
+
+Fix commit: `87fb82a`. Andrew followed the fixed deployment link and supplied a
+new screenshot at https://resistor-calculator-a752wrctg-lj-and-sl.vercel.app,
+reporting "passed". The fix's GitHub Vercel status was previously observed as
+successful, with deployment details at
+https://vercel.com/lj-and-sl/resistor-calculator/6EqwWmawjoa934bEC2xPozyu3Ajh.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| D15-R1 | Four-resistor schematic retest after fix | On the new preview, repeat target 250 ohms, only 1 kohm enabled, maximum 4, error 0%; submit. | Four separate 1 kohm branches between connected A/B rails; 250 ohms, count 4, 0% error. | PASS: supplied screenshot shows all four separate labeled parallel resistors, joined rails and terminals, and the expected result statistics. Original D15 failure above remains part of the history. |
+
+Thirteen distinct manual UI cases now have passing outcomes (including D09
+user-reported and D15 after repair), alongside 14 script-assisted API cases on
+the earlier engine preview. Those API cases have not been rerun against the
+renderer-fix preview. Still pending: the 1500-ohm mixed-fixture regression and
+complete phone flow on the fixed preview, D03's specific maximum-three UI setup,
+remaining accessibility/failure/acceptance checks, Shawn's review, and production
+verification. The acceptance matrix remains incomplete despite the case count.

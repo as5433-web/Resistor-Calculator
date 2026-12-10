@@ -114,5 +114,9 @@ distinct symbol positions for four resistors; two other geometry/connectivity
 tests also failed before repair. Fix: flatten associative layout groups, center
 parallel branches using their measured heights, and wire centered series groups
 to their endpoints. All 15 local calculation/API/diagram tests then passed.
-The deployed failure is retained as D15; the new-preview visual retest is pending.
+The deployed failure is retained as D15. Andrew subsequently reported "passed"
+and supplied a new-preview screenshot with all four separate parallel resistors,
+250 ohms and 0% error. This is recorded as D15-R1 on December 10; the original
+failure remains in the log. Mixed-fixture/phone regression checks and review
+remain pending.
 This is another real Codex-assisted defect/fix example, not an invented failure.
