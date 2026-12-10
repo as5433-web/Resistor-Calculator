@@ -170,10 +170,25 @@ screenshots supplied by the user, not browser sessions operated by the agent.
 | D05 | Exact series fixture / preview | Keep only 1 kohm enabled, target 2000 ohms, maximum 2 resistors, 0% error; submit. | One exact two-resistor series result, 2000 ohms, 0% error. | PASS: user reports all three requested checks passed; first supplied screenshot shows these inputs, one qualifying result, 2000 ohms, 0.000% error, two resistors, and two labeled 1 kohm resistors connected in series between A and B. |
 | D06 | Exact parallel fixture / preview | Keep only 1 kohm enabled, target 500 ohms, maximum 2 resistors, 0% error; submit. | One exact two-resistor parallel result, 500 ohms, 0% error. | PASS: second screenshot shows these inputs, one qualifying result, 500 ohms, 0.000% error, two resistors, and two labeled 1 kohm resistors in parallel between A and B. |
 | D07 | No solution / preview | Keep only 1 kohm enabled, target 123 ohms, maximum 1 resistor, 0% error; submit. | Clear no-match message with no result cards; no invented or stale result. | PASS: third screenshot shows these inputs and "No circuits matched these limits. Try enabling more values or adjusting the limits." No result cards are visible. HTTP status/body not supplied for this case. |
+| D08 | Single resistor and kOhm unit / preview | Enter target 1 with kOhm unit, only 1 kohm enabled, maximum 1, error 0%; submit. | One 1000-ohm result, 0% error, one resistor. | PASS: supplied screenshot shows those settings, 1000 ohms, 0.000% error, count 1, and a single labeled 1 kohm resistor between A/B. Request payload was not supplied. |
+| D09 | Empty target / preview browser validation | Clear target with other settings valid; submit. | Target-range validation; no result cards. | USER-REPORTED PASS: Andrew states all four requested validation checks passed. No blank-target screenshot supplied; the extra target-error screenshot contains a numeric target and is not treated as evidence of an empty field. |
+| D10 | Negative target / preview browser validation | Enter -1 (screenshot uses kOhm unit), only 1 kohm enabled, maximum 1, error 0%; submit. | Target-range validation; no result cards. | PASS: screenshot shows -1 kOhm and "Enter a target from 0.1 ohms through 10 megohms" validation; results absent. |
+| D11 | Empty catalog / preview browser validation | Restore target 1 kOhm; Clear all; submit. | Helpful selection validation; no result cards. | PASS: screenshot shows 0 of 12 values selected, inline "Select at least one resistor value", matching result-area validation, and visible focus on the first checkbox. |
+| D12 | Error above supported range / preview browser validation | Restore target 1 kOhm and only 1 kohm selected; set error to 26%; submit. | Reject out-of-range error allowance; no result cards. | PASS: screenshot shows 26% and validation requiring 1–4 resistors / 0–25% error; results absent. |
 
-D02 and D04–D07 supply five manual deployed-preview flows, not completion of the required
+D02 and D04–D12 supply ten manual deployed-preview cases (D09 user-reported), not completion of the required
 12-case matrix. Still pending: D03's specific maximum-three configuration,
-invalid requests and failure states, this revision's phone check, deployed
+direct server-invalid requests and failure states, this revision's phone check, deployed
 response timing, and Shawn's PR review. The original production URL has not been
 verified against this engine revision; a successful preview does not establish
 a production merge or production deployment.
+
+Direct API browser checks can be run with `scripts/check-preview-api.js` in the
+preview page's DevTools Console. They bypass form validation and log expected /
+actual status, error code, and search timing. These are pending until actual
+output is inspected and recorded; the script itself is not execution evidence.
+Its 14 requests were dry-run against an ephemeral local server on December 10;
+all passed after correcting the empty-body check to accept either documented
+invalid-input path (the JSON parser can normalize an empty body to an empty
+object, producing INVALID_TARGET rather than INVALID_INPUT). This is local
+utility verification only, not a deployed run.
