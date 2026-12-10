@@ -18,7 +18,7 @@ Open http://localhost:3000 to use the calculator. Set `PORT` to use a different 
 `POST /api/calculate` accepts `targetOhms`, `enabledValues`, `maxResistors`, and `maxErrorPercent`. It validates the request and returns up to three distinct component-valued graphs as series/parallel circuit structures, with equivalent resistance, resistor count, and percentage error. The search is limited to 1,000,000 attempted value assignments and 1 second, checked during generation; an incomplete search returns 503 instead of an empty result. See [topology coverage and limits](docs/topology-coverage.md).
 
 Run `npm test` for local calculation, independent graph coverage/nodal analysis,
-and API checks. Run `npm run benchmark` for a small local full-catalog benchmark.
+API checks, and SVG symbol/connectivity regression checks. Run `npm run benchmark` for a small local full-catalog benchmark.
 These supplement the required manual deployed checks in TESTING.md. SVG schematic
 rendering from the latest main branch is integrated; visual connectivity and
 readability checks remain pending for this revision.

@@ -101,3 +101,18 @@ Recorded A01–A14 in TESTING.md, separating script-assisted API evidence from
 manual form tests. The full-catalog request reported approximately 163.5 ms
 search time and 232 ms request time. Expected invalid-request rejections were
 400, 413 and 415. These are observed results, not predictions from local tests.
+
+## Real schematic defect and fix — December 10, 2026
+
+Andrew reported: "first two passed, the third test shows an incorrect resistor
+layout", with screenshots of the 950-ohm/6%, 950-ohm/5%, and 250-ohm/four-resistor
+cases. The first two verified approximation statistics and error filtering.
+The third exposed overlapping resistor symbols in nested parallel diagrams.
+
+Detection: a regression test ran the actual SVG renderer and found only three
+distinct symbol positions for four resistors; two other geometry/connectivity
+tests also failed before repair. Fix: flatten associative layout groups, center
+parallel branches using their measured heights, and wire centered series groups
+to their endpoints. All 15 local calculation/API/diagram tests then passed.
+The deployed failure is retained as D15; the new-preview visual retest is pending.
+This is another real Codex-assisted defect/fix example, not an invented failure.

@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/search.test.js test/api.test.js",
+    "test": "node --test test/search.test.js test/api.test.js test/diagram.test.js",
     "benchmark": "node scripts/benchmark-search.js"
   },
   "dependencies": {

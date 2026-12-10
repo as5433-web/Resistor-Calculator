@@ -238,3 +238,46 @@ The screenshot also shows Chrome responsive emulation at 400 by 704 pixels with
 stacked target/count/error fields. This supports the visible upper form only;
 catalog, results, diagram scrolling, and a complete phone interaction are not
 shown. Final production/phone verification and Shawn's review remain pending.
+
+## Approximation checks and four-resistor drawing defect — December 10, 2026
+
+Tester: Andrew, same immutable preview `e438903` and URL above. Screenshots
+supplied in this conversation. A failure is retained below; local repair is not
+recorded as a deployed retest pass.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| D13 | Nonzero approximation statistic | Only 1 kohm enabled; target 950 ohms; maximum 1; error 6%; submit. | One 1000-ohm resistor, 100 * 50 / 950 = 5.2631578947...% error, displayed about 5.263%. | PASS: screenshot shows 1000 ohms, 5.263%, count 1, and one 1 kohm resistor. |
+| D14 | Error allowance rejects the same approximation | Keep target 950 ohms, only 1 kohm, maximum 1; reduce error to 5%; submit. | No match because 5.263...% exceeds 5%. | PASS: screenshot shows the requested inputs and clear no-match message, with no result cards. |
+| D15 | Four-resistor exact parallel schematic | Only 1 kohm enabled; target 250 ohms; maximum 4; error 0%; submit. | Four distinct 1 kohm resistors connected in parallel, 250 ohms, 0% error, count 4. | FAIL on e438903: screenshot shows a 250-ohm/count-four result but an incomplete diagram with overlapping symbols. User identified the incorrect layout. Keep this failure until a new-build retest is observed. |
+
+Diagnosis: search returns nested parallel groups. `public/diagram.js` advanced
+each child center by the previous child's full height rather than positioning
+the next child using both branch heights. Nested branches therefore overlap or
+extend beyond the SVG. This is a drawing defect; independent nodal analysis of
+the returned four 1-kohm components gives 250 ohms.
+
+Repair on the engine-verification branch: flatten adjacent groups of the same
+type for layout while preserving series order; position each parallel child
+using its own measured height; connect centered series groups to their allotted
+endpoints. Calculation data and API statistics are unchanged. This is a focused
+cross-review fix in Shawn's primary area, requested by Andrew's observed failure;
+Shawn's review remains pending.
+
+Regression verification: before the repair, all three new diagram tests failed,
+including detection of only three distinct symbol positions for four resistors.
+After repair, all 15 local tests pass (12 engine/API plus 3 diagram tests).
+`test/diagram.test.js` executes the real renderer against a minimal DOM fixture,
+checks labels/symbols remain in the viewBox and do not overlap, reconstructs
+electrical connections from SVG wires and resistor endpoints, and compares the
+component-valued graph with the source circuit across all 18 runtime topologies.
+Mixed branch orders and flat groups are also checked. This verifies emitted SVG
+geometry/connectivity, not browser pixels, CSS, or phone usability.
+
+D15 retest: PENDING on the new preview. Use the latest deployment linked from
+PR #1; the immutable e438903 URL will continue serving the old renderer. Recheck
+four visible separate parallel 1-kohm symbols, joined rails and A/B terminals,
+250 ohms, count 4, and 0% error; also smoke-check the 1500-ohm mixed fixture and
+phone rendering. At this point 12 manual UI cases are reported passing (including
+D09 user-reported), D15 is an observed failure, and 14 script-assisted API cases
+passed. The acceptance matrix remains incomplete despite that case count.
