@@ -120,3 +120,10 @@ and supplied a new-preview screenshot with all four separate parallel resistors,
 failure remains in the log. Mixed-fixture/phone regression checks and review
 remain pending.
 This is another real Codex-assisted defect/fix example, not an invented failure.
+
+Andrew subsequently confirmed both requested regressions with "check, also check
+for phone test". The desktop screenshot verifies the exact 1500-ohm mixed case
+with maximum three and 0% error on the fixed preview. The phone result is recorded
+as user-reported because no phone screenshot was attached. TESTING.md D03-R1 and
+D16 preserve that evidence distinction; review and remaining acceptance work
+remain pending.

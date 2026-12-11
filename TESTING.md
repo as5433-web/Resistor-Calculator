@@ -165,7 +165,7 @@ screenshots supplied by the user, not browser sessions operated by the agent.
 | --- | --- | --- | --- | --- |
 | D01 | Preview build and deployment | Open PR checks and Vercel deployment details. | Successful deployment of the intended branch/commit. | PASS: screenshot shows Ready, Preview, source `e438903`; Andrew reports all checks correct. Build Logs also show one warning; its contents were not supplied, so no warning-free claim is made. |
 | D02 | Default calculator flow / desktop preview | Enter 1500 ohms with all 12 values, maximum 4 resistors and 5% error; submit Find circuits. | Up to three qualifying cards and schematics; exact mixed best match at 1500 ohms using three 1 kohm resistors. | PASS for the visible default flow: user reports site works as intended; screenshot shows the default inputs, three result cards, and the first schematic has one 1 kohm resistor in series with two parallel 1 kohm resistors (1500 ohms). Third schematic is partly below the screenshot; complete verification of all diagrams/statistics remains pending. |
-| D03 | Controlled mixed fixture / preview | Clear all values; enable only 1 kohm; target 1500 ohms; maximum 3 resistors; 0% error; submit. | Exact mixed circuit; 1500 ohms, 0% error, three resistors; no extra off-target results. | PENDING: D02 retains defaults and does not demonstrate these restricted inputs. |
+| D03 | Controlled mixed fixture / preview | Clear all values; enable only 1 kohm; target 1500 ohms; maximum 3 resistors; 0% error; submit. | Exact mixed circuit; 1500 ohms, 0% error, three resistors; no extra off-target results. | Initially pending on e438903; subsequently PASS on fixed preview 87fb82a, documented as D03-R1 below. |
 | D04 | Restricted catalog, exact mixed match, fewer components than maximum / preview | Enable only 1 kohm; target 1500 ohms; maximum 4 resistors; 0% error; submit. | Exactly matching results only; diagram uses permitted values and no more than four components. | PASS: December 10 screenshot shows 1 of 12 values selected (1 kohm), target 1500 ohms, maximum 4, error 0%, and one qualifying card showing 1500 ohms, 0.000% error, three resistors. Diagram shows one 1 kohm resistor in series with two parallel 1 kohm resistors, with connected A/B terminals. This verifies a three-resistor result is eligible when the maximum is four; D03's maximum-three configuration remains unexecuted. |
 | D05 | Exact series fixture / preview | Keep only 1 kohm enabled, target 2000 ohms, maximum 2 resistors, 0% error; submit. | One exact two-resistor series result, 2000 ohms, 0% error. | PASS: user reports all three requested checks passed; first supplied screenshot shows these inputs, one qualifying result, 2000 ohms, 0.000% error, two resistors, and two labeled 1 kohm resistors connected in series between A and B. |
 | D06 | Exact parallel fixture / preview | Keep only 1 kohm enabled, target 500 ohms, maximum 2 resistors, 0% error; submit. | One exact two-resistor parallel result, 500 ohms, 0% error. | PASS: second screenshot shows these inputs, one qualifying result, 500 ohms, 0.000% error, two resistors, and two labeled 1 kohm resistors in parallel between A and B. |
@@ -286,10 +286,29 @@ https://vercel.com/lj-and-sl/resistor-calculator/6EqwWmawjoa934bEC2xPozyu3Ajh.
 | --- | --- | --- | --- | --- |
 | D15-R1 | Four-resistor schematic retest after fix | On the new preview, repeat target 250 ohms, only 1 kohm enabled, maximum 4, error 0%; submit. | Four separate 1 kohm branches between connected A/B rails; 250 ohms, count 4, 0% error. | PASS: supplied screenshot shows all four separate labeled parallel resistors, joined rails and terminals, and the expected result statistics. Original D15 failure above remains part of the history. |
 
-Thirteen distinct manual UI cases now have passing outcomes (including D09
+As of the D15 retest, thirteen distinct manual UI cases had passing outcomes (including D09
 user-reported and D15 after repair), alongside 14 script-assisted API cases on
 the earlier engine preview. Those API cases have not been rerun against the
 renderer-fix preview. Still pending: the 1500-ohm mixed-fixture regression and
 complete phone flow on the fixed preview, D03's specific maximum-three UI setup,
 remaining accessibility/failure/acceptance checks, Shawn's review, and production
 verification. The acceptance matrix remains incomplete despite the case count.
+
+### Mixed-circuit and phone regression — December 10, 2026
+
+Same renderer-fix preview: https://resistor-calculator-a752wrctg-lj-and-sl.vercel.app
+(fix `87fb82a`). Andrew responded "check, also check for phone test" to the two
+requested regression checks, supplying a desktop mixed-circuit screenshot.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| D03-R1 | Controlled mixed fixture and drawing regression | On fixed preview: 1500 ohms, only 1 kohm enabled, maximum 3, error 0%; submit. | One 1500-ohm result, three resistors, 0% error; one resistor in series with two parallel resistors, connected A/B. | PASS: screenshot shows the restricted inputs, one qualifying result with expected statistics, and the correct labeled three-resistor mixed schematic. |
+| D16 | Four-resistor phone regression | Open fixed preview on phone; target 250 ohms, only 1 kohm enabled, maximum 4, error 0%; submit and inspect diagram. | Usable form/results and four readable parallel resistors at 250 ohms with 0% error. | USER-REPORTED PASS: Andrew confirmed the phone test. The attached screenshot is desktop; no phone screenshot, device model, or exact viewport was supplied. |
+
+Current evidence: fourteen distinct desktop UI cases have passing outcomes
+(D09 user-reported, D15 after repair), plus the user-reported phone regression,
+and fourteen script-assisted API cases on the earlier engine build. The original
+failure is preserved. Remaining work includes keyboard/accessibility and network
+failure/recovery checks, final regression evidence for the release revision,
+Shawn's review, production deployment verification, and shared submission work.
+These confirmations do not claim a merge, production release, or full acceptance.

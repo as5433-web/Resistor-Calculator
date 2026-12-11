@@ -20,8 +20,10 @@ Open http://localhost:3000 to use the calculator. Set `PORT` to use a different 
 Run `npm test` for local calculation, independent graph coverage/nodal analysis,
 API checks, and SVG symbol/connectivity regression checks. Run `npm run benchmark` for a small local full-catalog benchmark.
 These supplement the required manual deployed checks in TESTING.md. SVG schematic
-rendering from the latest main branch is integrated; visual connectivity and
-readability checks remain pending for this revision.
+rendering is integrated with a nested-parallel layout fix. The fixed preview's
+four-resistor and mixed schematics were visually retested; phone regression was
+confirmed by Andrew. Remaining acceptance checks and peer review are tracked in
+TESTING.md.
 
 `server.js` exports the Express app for Vercel and starts its listener when run
 directly. This follows [Vercel's Express entry-point guidance](https://vercel.com/docs/frameworks/backend/express).
