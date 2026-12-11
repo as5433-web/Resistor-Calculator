@@ -129,6 +129,15 @@ preview, in responsive 400-by-704 emulation. Recorded D17 and D18 as passes.
 The agent found the shared checkout on Shawn's layout branch with uncommitted
 interface edits, so it used an isolated temporary worktree of Andrew's existing
 branch to update only evidence documents. Shawn's branch/files were not changed.
+
+## Keyboard-only preview evidence — December 10, 2026
+
+Andrew explicitly reported calculating using only Tab, Space, Shift+Tab, Enter,
+Up and Down. The screenshot shows target 1 kOhm, only 470 ohms selected, maximum
+four, error 25%, with a correct 940-ohm / 6% / two-resistor best result and three
+qualifying cards. Recorded D19 as a keyboard-operability pass, without claiming
+screen-reader or complete visual-focus verification. This evidence update was
+made in Andrew's isolated checkout, preserving Shawn's separate layout branch.
 This is another real Codex-assisted defect/fix example, not an invented failure.
 
 Andrew subsequently confirmed both requested regressions with "check, also check

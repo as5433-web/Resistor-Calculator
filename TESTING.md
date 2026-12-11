@@ -353,3 +353,26 @@ phone-size evidence; it is not a keyboard/accessibility test or a new full test
 of every schematic. Remaining acceptance work includes keyboard/focus/zoom,
 other unexecuted matrix cases, final-release regression checks, Shawn's review,
 and production verification. The earlier failure history remains intact.
+
+### Keyboard-only calculation — December 10, 2026
+
+Tester: Andrew. Same fixed preview (`87fb82a`) and URL above. Andrew confirmed:
+"i was able to calculate this value only using TAB, SPACE, SHIFT-TAB, ENTER,
+UP, DOWN", with a screenshot of the resulting calculator state.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| D19 | Keyboard-only form operation | Use Tab/Shift+Tab to navigate, Space for controls, Up/Down for selections, and Enter to submit, without mouse interaction. Screenshot settings: target 1 kOhm, only 470 ohms enabled, maximum 4, error 25%. | Controls can be operated and a calculation submitted using the keyboard; qualifying results appear. | PASS for keyboard operability based on Andrew's explicit report. Screenshot shows three qualifying results; best is 940 ohms, 6.000% error, count 2, with two labeled 470-ohm resistors in series. |
+
+Independent arithmetic for the visible best result: 470 + 470 = 940 ohms;
+100 * abs(940 - 1000) / 1000 = 6%. The two further displayed results are 1175
+ohms / 17.500% error / four resistors, consistent with two series 470-ohm
+resistors plus two parallel 470-ohm resistors. Their different graph placements
+can remain separate under the documented uniqueness rule. This run also supplies
+evidence that the UI accepts the 25% error-limit boundary and kOhm units.
+
+The screenshot captures results, not the full navigation sequence or a focused
+control. Do not infer complete focus-indicator, screen-reader, zoom, or overall
+accessibility acceptance from this test. Keyboard operability and offline/
+recovery checks are now evidenced; remaining matrix cases, final release checks,
+peer review, production verification, and deliverable evidence remain pending.
