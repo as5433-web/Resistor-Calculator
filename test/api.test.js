@@ -89,3 +89,19 @@ test('resource exhaustion returns 503, unexpected failures return controlled 500
   });
   assert.equal(errorLog.mock.callCount(), 1);
 });
+
+test('API returns different resistor-value sets and fewer options for a restricted catalog', async () => {
+  await withServer(createApp(), async (url) => {
+    const allValues = [10, 100, 220, 330, 470, 1000, 2200, 4700, 10000, 47000, 100000, 1000000];
+    const diverse = await post(url, JSON.stringify({ ...valid, targetOhms: 123456, enabledValues: allValues, maxResistors: 4, maxErrorPercent: 25 }));
+    assert.equal(diverse.status, 200);
+    assert.equal(diverse.body.results.length, 3);
+    const sets = diverse.body.results.map((r) => [...new Set(r.components)].sort((a, b) => a - b).join(','));
+    assert.equal(new Set(sets).size, 3);
+    diverse.body.results.forEach((r) => assert.equal('valueSetKey' in r, false));
+    const restricted = await post(url, JSON.stringify({ ...valid, targetOhms: 1000, maxResistors: 4, maxErrorPercent: 25 }));
+    assert.equal(restricted.status, 200);
+    assert.equal(restricted.body.results.length, 1);
+    assert.equal(restricted.body.message, '1 qualifying circuit found.');
+  });
+});

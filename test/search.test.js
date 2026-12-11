@@ -50,15 +50,23 @@ test('every two-value template assignment agrees with independent nodal analysis
   }
 });
 
-test('independent exhaustive search agrees on best error and count', () => {
+test('independent exhaustive search agrees on best errors per resistor-value set', () => {
   const graphs = [1, 2, 3, 4].flatMap((count) => [...valuedGraphs(enumerateGraphs(count), [100, 220]).values()]);
   for (const targetOhms of [40, 100, 123, 150, 320, 880]) {
-    const ranked = graphs.map((g) => ({ error: 100 * Math.abs(nodalResistance(g.edges, g.vertices) - targetOhms) / targetOhms, count: g.edges.length }))
+    const ranked = graphs.map((g) => ({ error: 100 * Math.abs(nodalResistance(g.edges, g.vertices) - targetOhms) / targetOhms, count: g.edges.length,
+      values: [...new Set(g.edges.map((edge) => edge[2]))].sort((a, b) => a - b).join(',') }))
       .sort((a, b) => a.error - b.error || a.count - b.count);
     const actual = searchCircuits({ ...base, enabledValues: [100, 220], targetOhms, maxErrorPercent: 25 });
     const allowed = ranked.filter((g) => g.error <= 25 + 1e-10);
-    assert.equal(actual.results.length, Math.min(3, allowed.length));
+    const groups = new Map();
+    for (const entry of allowed) if (!groups.has(entry.values)) groups.set(entry.values, entry);
+    assert.equal(actual.results.length, Math.min(3, groups.size));
     if (allowed.length) close(actual.results[0].errorPercent + 1, allowed[0].error + 1);
+    assert.deepEqual(new Set(actual.results.map((r) => [...new Set(r.components)].sort((a, b) => a - b).join(','))), new Set(groups.keys()));
+    actual.results.forEach((r) => {
+      const values = [...new Set(r.components)].sort((a, b) => a - b).join(',');
+      close(r.errorPercent + 1, groups.get(values).error + 1);
+    });
     const keys = actual.results.map((r) => { const g = weightedCircuitGraph(r.circuit); return identity(g.edges, g.vertices); });
     assert.equal(new Set(keys).size, keys.length);
   }
@@ -91,4 +99,51 @@ test('budget exhaustion is controlled during generation and completion', () => {
   let time = 0;
   assert.throws(() => searchCircuits(base, { now: () => time += 600 }), { code: 'SEARCH_LIMIT' });
   assert.throws(() => searchCircuits({ ...base, maxResistors: 5 }), TypeError);
+});
+
+test('123456-ohm alternatives use different resistor-value sets rather than reordered copies', () => {
+  const result = searchCircuits({ ...base, targetOhms: 123456, enabledValues: catalog, maxErrorPercent: 25 });
+  assert.equal(result.results.length, 3);
+  const sets = result.results.map((r) => [...new Set(r.components)].sort((a, b) => a - b).join(','));
+  assert.equal(new Set(sets).size, 3, 'each option must introduce a different set of resistor values');
+  close(result.results[0].equivalentResistanceOhms, 123500);
+  assert.equal(result.results[0].resistorCount, 3);
+  result.results.forEach((r) => assert.ok(r.errorPercent <= 25 && r.resistorCount <= 4 && r.components.every((value) => catalog.includes(value))));
+});
+
+test('one permitted value returns its best circuit only, without inventing alternatives', () => {
+  const result = searchCircuits({ ...base, targetOhms: 1000, maxErrorPercent: 25 });
+  assert.equal(result.results.length, 1);
+  assert.equal(result.results[0].equivalentResistanceOhms, 1000);
+  assert.equal(result.results[0].resistorCount, 1);
+});
+
+test('a later better circuit replaces an earlier circuit using the same value set', () => {
+  const result = searchCircuits({ ...base, targetOhms: 1800, maxErrorPercent: 25 });
+  assert.equal(result.results.length, 1);
+  close(result.results[0].equivalentResistanceOhms, 5000 / 3);
+  assert.equal(result.results[0].resistorCount, 4);
+});
+
+test('three-value exhaustive oracle confirms the top three grouped representatives', () => {
+  const values = [1000, 2200, 4700];
+  const graphs = [1, 2, 3, 4].flatMap((count) => [...valuedGraphs(enumerateGraphs(count), values).values()]);
+  for (const targetOhms of [1100, 1500, 3000, 7500]) {
+    const groups = new Map();
+    for (const graph of graphs) {
+      const key = [...new Set(graph.edges.map((edge) => edge[2]))].sort((a, b) => a - b).join(',');
+      const error = 100 * Math.abs(nodalResistance(graph.edges, graph.vertices) - targetOhms) / targetOhms;
+      if (error <= 25 + 1e-10 && (!groups.has(key) || error < groups.get(key))) groups.set(key, error);
+    }
+    const expectedErrors = [...groups.values()].sort((a, b) => a - b).slice(0, 3);
+    const actual = searchCircuits({ ...base, targetOhms, enabledValues: values, maxErrorPercent: 25 }).results;
+    assert.equal(actual.length, expectedErrors.length);
+    const seen = new Set();
+    actual.forEach((result, index) => {
+      const key = [...new Set(result.components)].sort((a, b) => a - b).join(',');
+      assert.ok(!seen.has(key)); seen.add(key);
+      close(result.errorPercent + 1, groups.get(key) + 1);
+      close(result.errorPercent + 1, expectedErrors[index] + 1);
+    });
+  }
 });

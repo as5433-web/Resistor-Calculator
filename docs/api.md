@@ -40,8 +40,14 @@ Every result has:
 - `components`: one ohm value per resistor, including repeated values; group
   quantities for a component list if desired.
 
-Rank by unrounded absolute percentage error, then fewer resistors, then opaque
-identifier. Equivalent resistance alone does not define uniqueness. Real resistor
+Compare circuits by unrounded absolute percentage error, then fewer resistors,
+then opaque identifier. Return the best qualifying circuit for each distinct
+set of resistor values, then the best three representatives. Ignore order and
+quantities when comparing value sets: [1000] and [1000,1000] belong to one set;
+[1000,10000] belongs to another. A restricted selection can therefore return
+one result even if many topologies qualify. Graph canonical IDs still identify
+the actual circuit; no API field is removed or added for this selection policy.
+Equivalent resistance alone does not define uniqueness. Real resistor
 manufacturing tolerance and power ratings are outside these statistics. See
 [coverage and numerical precision](topology-coverage.md).
 

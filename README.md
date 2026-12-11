@@ -23,7 +23,7 @@ npm start
 
 Open http://localhost:3000 to use the calculator. Set `PORT` to use a different local port.
 
-`POST /api/calculate` accepts `targetOhms`, `enabledValues`, `maxResistors`, and `maxErrorPercent`. It validates the request and returns up to three distinct component-valued graphs as series/parallel circuit structures, with equivalent resistance, resistor count, and percentage error. The search is limited to 1,000,000 attempted value assignments and 1 second, checked during generation; an incomplete search returns 503 instead of an empty result. See [topology coverage and limits](docs/topology-coverage.md).
+`POST /api/calculate` accepts `targetOhms`, `enabledValues`, `maxResistors`, and `maxErrorPercent`. It validates the request and returns up to three qualifying circuits using different sets of resistor values, with structured series/parallel connections, equivalent resistance, resistor count, and percentage error. For each value set it keeps the best-ranked circuit; order and quantities alone do not create an alternative. Fewer than three qualifying sets means fewer results. Repeated use of each enabled value within a circuit is still allowed. The search is limited to 1,000,000 attempted value assignments and 1 second, checked during generation; an incomplete search returns 503 instead of an empty result. See [topology coverage and limits](docs/topology-coverage.md).
 
 Run `npm test` for local calculation, independent graph coverage/nodal analysis,
 API checks, and SVG symbol/connectivity regression checks. Run `npm run benchmark` for a small local full-catalog benchmark.

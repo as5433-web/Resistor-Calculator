@@ -448,3 +448,52 @@ dot is at the lower-left split, no false dot is on the straight right rail, and
 all four component labels and connections remain correct. Peer review and merge
 remain pending.
 
+## Different resistor-value options — December 10, 2026
+
+Task branch: `andrew/diverse-resistor-options`. Based on Shawn's interface and
+handwritten background at `1997c3f`, with the prior junction-marker fix integrated.
+An append-only TESTING.md merge conflict was resolved by retaining both the
+background and junction evidence sections. No contributor's implementation was
+discarded. Shared working checkout and existing review branches were untouched.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| V01 | Useful alternatives for 123456 ohms | Full catalog, maximum 4, error 25%; inspect circuits 2 and 3. | Alternatives use different resistor values instead of reordered copies of the same parts. | FAIL on supplied preview: screenshots show the same [10,47000,47000,100000] parts and resistance, merely reversing the 10-ohm/47-kohm order in one series branch. |
+
+Confirmed policy: group qualifying circuits by their distinct resistor-value set,
+ignoring order and quantities; retain the best-ranked circuit in each set and
+return the best three representatives. Unlimited reuse within a circuit remains
+allowed. If fewer value sets qualify, return fewer results. Graph identity and
+the complete 18-topology / 94486-valued-graph full-catalog coverage are preserved;
+only presentation selection changes. API statistics and filter limits are intact.
+
+Regression evidence: three new tests failed against the old selection policy.
+After the change, all 24 local search/API/SVG/navigation tests pass. Checks cover
+the reported target, retaining the global best result, different value sets,
+later better candidates replacing earlier representatives, restricted-catalog
+one-result behavior, API message/shape, deterministic ranking and independent
+nodal/exhaustive comparison of the best result for each two-value set and the
+top-three representatives across a three-value catalog.
+
+Local result for target 123456 ohms / all values / maximum four / 25%:
+
+| Option | Components in ohms | Equivalent ohms | Absolute error |
+| --- | --- | --- | --- |
+| 1 | 100000, 47000, 47000 | 123500 | about 0.035640% |
+| 2 | 100000, 47000, 10, 47000 | 123502.49973407085 | about 0.037665% |
+| 3 | 100000, 47000, 100, 47000 | 123524.9734325186 | about 0.055869% |
+
+Local full-catalog benchmark: roughly 21–30 ms for five samples, including the
+0.1-ohm / 10-megohm no-match extremes. Every query still attempts 235308 assignments
+and evaluates 94486 graph candidates. Runtime was VS Code's bundled Node 24.22.3,
+with existing dependencies resolved via NODE_PATH for API checks. This is not a
+deployed performance result or clean-install verification.
+
+V01 deployed retest: PENDING on the new branch preview. Repeat the reported
+inputs and inspect all three cards for different value sets; the new third
+option should use 100 ohms instead of the reordered 10-ohm variant. Also check
+target 1000 ohms / only 1000 enabled / maximum four / 25% returns just one best
+result, with no invented alternatives. Peer review and final production checks
+remain pending. Earlier evidence showing several options with the same value
+set describes the previous policy and is not acceptance of the updated behavior.
+

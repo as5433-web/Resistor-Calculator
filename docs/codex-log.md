@@ -175,3 +175,15 @@ placement to derive actual three-or-more-direction wire joins after rendering,
 instead of using nested group endpoints. All 19 local tests pass after the fix;
 deployed retest is pending. Used an isolated branch based on the current layout
 to preserve Shawn's ongoing work; the five-resistor extension remains deferred.
+
+## Repetitive alternatives — December 10, 2026
+
+Andrew supplied two 123456-ohm result screenshots where options 2 and 3 used
+identical resistor values and only swapped two series components, asking for
+new circuits using different values. Three regression tests reproduced the
+unhelpful repetition. Changed result selection to the best circuit per distinct
+set of resistor values, followed by the best three set representatives. Repeated
+values within a circuit remain allowed; fewer qualifying sets yield fewer cards.
+All 24 local engine/API/SVG/navigation tests pass, including independent grouped
+best-match comparisons. Local output now replaces the duplicate 10-ohm variant
+with a qualifying 100-ohm alternative. Deployed retest and peer review are pending.
