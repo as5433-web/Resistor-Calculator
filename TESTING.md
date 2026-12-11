@@ -397,6 +397,7 @@ complete four-branch diagram visibility, top navigation and phone visual checks
 on the new preview remain PENDING. No connected browser was available for the
 agent's visual checks; the supplied screenshots show the earlier revision.
 
+
 ## Handwritten background update - December 10, 2026
 
 User supplied three original circuit-note photos (IMG_4015/4016/4017) and
@@ -412,3 +413,38 @@ returns HTTP 200, image/jpeg, and valid JPEG signature bytes from the Express
 server. git diff --check PASS. Desktop/phone appearance, overlay strength and
 readability on the updated deployment remain PENDING; no browser visual pass
 is claimed.
+
+## Nested mixed-circuit junction markers — December 10, 2026
+
+Task branch: `fix/schematic-junction-markers`, based on Shawn's layout branch at
+`da0703f`. Work was isolated from the shared checkout; no five-resistor scope
+change is included. Source evidence is Andrew's screenshot of the orange/gray
+preview, target 454545 ohms, full catalog, maximum 4, error 25%, option 3.
+The screenshot's exact deployed source commit was not supplied.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| J01 | Junction location in nested mixed circuit | Calculate the supplied inputs and inspect option 3: a 1-megohm resistor in parallel with a series branch containing another 1-megohm resistor followed by two parallel 10-ohm resistors. | A junction dot at the lower 1-megohm resistor's connection to the two 10-ohm branches; no extra dot midway along the straight outer right rail. | FAIL on supplied preview: actual three-way split lacks a dot, while the corresponding height on the outer right rail has a spurious dot. Existing wire connectivity and calculated resistance are correct; this is a visual-marker defect. |
+
+Cause: the renderer added dots at each parallel group's logical branch endpoints,
+even when a nested group ended at an overlapping straight wire. Fix: finish
+drawing the wires, then mark only points with three or more distinct outgoing
+wire directions. Deduplicate coincident points/directions so overlapping vertical
+rails do not create false junctions. This preserves resistor symbols, circuit
+data, wires and API statistics.
+
+The added regression fixture initially failed because the lower-left split was
+unmarked. After repair it checks the split's dot, absence of the false right-rail
+dot, the exact three true branching points and absence of duplicate markers.
+The existing independent SVG wire-connectivity comparison across all 18 supported
+topologies continues to pass. Full local suite: 19 tests PASS, including API,
+search, SVG and circuit navigation. Runtime: VS Code's bundled Node 24.22.3;
+dependencies resolved from the existing checkout via NODE_PATH. No clean npm
+installation or browser visual verification is claimed.
+
+J01 deployed retest: PENDING. Open the new fix-branch preview, repeat the
+454545-ohm/default-catalog/max-four/25% case, and inspect option 3. Confirm the
+dot is at the lower-left split, no false dot is on the straight right rail, and
+all four component labels and connections remain correct. Peer review and merge
+remain pending.
+

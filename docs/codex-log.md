@@ -164,3 +164,14 @@ in box 03. The initial spacing and unbounded SVG height did not meet the desired
 fit. Corrected with a compact desktop form, smaller spacing, sticky action bar,
 viewport-bounded diagram height, and navigation above the cards. All 18 local
 regression checks pass; visual verification on the new preview remains pending.
+
+## Junction-marker defect - December 10, 2026
+
+Andrew identified a dot on the right rail between two 10-ohm resistors that
+should mark the left split from a 1-megohm resistor. A dedicated regression
+reproduced the missing left dot while existing connectivity tests still passed,
+distinguishing marker placement from a calculation/wiring defect. Changed dot
+placement to derive actual three-or-more-direction wire joins after rendering,
+instead of using nested group endpoints. All 19 local tests pass after the fix;
+deployed retest is pending. Used an isolated branch based on the current layout
+to preserve Shawn's ongoing work; the five-resistor extension remains deferred.
