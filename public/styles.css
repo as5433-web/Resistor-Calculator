@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color-scheme: light;
   --ink: #24211f;
   --muted: #57524c;
@@ -33,11 +33,10 @@ h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -.045em; line-height
 .intro { color: var(--muted); font-size: .95rem; margin-bottom: 0; }
 .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 24px; }
 #calculator-form { min-width: 0; }
-.panel { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 5px 22px #24211f08; }
+.panel { background: var(--white); border: 1px solid var(--line); border-top: 5px solid var(--orange-deep); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 5px 22px #24211f08; }
 .section-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
 .section-heading h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: -.02em; }
 .section-heading p { margin: 0; color: var(--muted); font-size: .82rem; }
-.step { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--orange); color: var(--ink); font-size: .78rem; font-weight: 800; }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .field:first-child { grid-column: 1 / -1; }
 .field label { display: block; font-size: .86rem; font-weight: 700; margin-bottom: 7px; }
@@ -67,7 +66,7 @@ h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -.045em; line-height
 button:focus-visible { outline: 3px solid var(--gray); outline-offset: 3px; }
 button:disabled { opacity: .55; cursor: default; }
 #calculate-button:disabled { cursor: wait; }
-.results { position: sticky; top: 16px; min-width: 0; min-height: 360px; border-top: 5px solid var(--orange-deep); }
+.results { position: sticky; top: 16px; min-width: 0; min-height: 360px; }
 .results .section-heading { margin-bottom: 0; }
 #result-message[data-kind="error"] { color: var(--error); }
 #result-message[data-kind="success"] { color: var(--ink); }
