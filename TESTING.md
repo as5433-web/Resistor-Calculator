@@ -334,3 +334,22 @@ left/right layout at laptop size, scroll to confirm the pinned results panel,
 cycle three matches with mouse and keyboard, test a single/no-match request,
 and check the stacked phone layout and readable schematics. Earlier deployed
 passes above apply to earlier revisions and do not verify this visual update.
+
+### Network failure and recovery — December 10, 2026
+
+Tester: Andrew. Same fixed preview (`87fb82a`):
+https://resistor-calculator-a752wrctg-lj-and-sl.vercel.app.
+Andrew replied "check" and supplied two DevTools screenshots at responsive
+400 by 704 pixels, showing both failed and recovered calculation requests.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| D17 | Offline calculation failure | With the preview loaded and valid inputs, set DevTools Network to Offline and submit Find circuits. | Visible network error; no old result cards presented as current; no fabricated result. | PASS: Offline screenshot shows a failed calculate fetch, "Failed to fetch" in the results area, and no result cards. This is a network failure, not an HTTP error response. |
+| D18 | Recovery after reconnecting | Restore No throttling and submit a valid calculation again. | Successful request and visible results without needing to reload the page. | PASS: No throttling screenshot shows a calculate request with HTTP 200 (about 463 ms end to end), "3 qualifying circuits found", and a visible 1000-ohm, 0.000%-error, single-resistor best result. The complete request payload is not visible; do not infer it from the result alone. |
+
+The recovery screenshot also shows result statistics stacked at the responsive
+width and a horizontal scrollbar inside the schematic region. This supplements
+phone-size evidence; it is not a keyboard/accessibility test or a new full test
+of every schematic. Remaining acceptance work includes keyboard/focus/zoom,
+other unexecuted matrix cases, final-release regression checks, Shawn's review,
+and production verification. The earlier failure history remains intact.
