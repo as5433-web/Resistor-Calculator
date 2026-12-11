@@ -376,3 +376,23 @@ control. Do not infer complete focus-indicator, screen-reader, zoom, or overall
 accessibility acceptance from this test. Keyboard operability and offline/
 recovery checks are now evidenced; remaining matrix cases, final release checks,
 peer review, production verification, and deliverable evidence remain pending.
+
+## Compact layout follow-up - December 10, 2026
+
+User screenshots of the first layout update show that at normal zoom the form
+buttons were below the viewport, while 80% zoom fit more of the controls. This
+is observed user feedback, not an agent browser test.
+
+Follow-up: reduce the shell width, header size, panel padding and catalog row
+spacing; place target/count/error on one row at desktop widths of at least
+1100px; keep calculate/reset in a sticky bottom action bar for shorter windows.
+Move Previous/Next and the circuit counter above the result cards in box 03.
+Bound SVG height relative to the viewport so tall parallel circuits do not
+expand to the full panel width's aspect ratio. Smaller screens retain stacked
+fields and panels; page scrolling remains available for zoom/accessibility.
+
+Local regression: all 18 calculation/API/SVG/navigation tests PASS after these
+changes; git diff --check PASS. Normal-zoom laptop fitting, sticky controls,
+complete four-branch diagram visibility, top navigation and phone visual checks
+on the new preview remain PENDING. No connected browser was available for the
+agent's visual checks; the supplied screenshots show the earlier revision.

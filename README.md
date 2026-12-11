@@ -7,7 +7,9 @@ See [BUILD_PLAN.md](BUILD_PLAN.md) for the product scope, phased implementation 
 The interface uses a warm gray and orange palette. On wider screens, target and
 catalog controls sit on the left and the results panel stays pinned on the right
 as you scroll. On phones, the panels stack. Results show one schematic at a time;
-Previous and Next circuit cycle through the available matches. The counter shows
+Previous and Next circuit at the top of box 03 cycle through the available matches.
+The compact desktop form and sticky calculate/reset controls keep actions within
+reach at normal zoom; diagrams scale to a bounded height. The counter shows
 the current circuit, and navigation is disabled when there is only one match.
 
 ## Run locally

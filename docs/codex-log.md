@@ -155,3 +155,12 @@ Implemented a responsive two-column layout, sticky results panel, and
 Previous/Next circuit navigation with an announced position counter. The
 local 18-test suite passes, including three new actual-handler viewer checks.
 Visual/deployed confirmation remains pending because no browser was connected.
+
+## Layout sizing correction - December 10, 2026
+
+The user supplied normal/80%-zoom screenshots showing that the first layout
+still required scrolling to reach calculate/reset, and requested top navigation
+in box 03. The initial spacing and unbounded SVG height did not meet the desired
+fit. Corrected with a compact desktop form, smaller spacing, sticky action bar,
+viewport-bounded diagram height, and navigation above the cards. All 18 local
+regression checks pass; visual verification on the new preview remains pending.
