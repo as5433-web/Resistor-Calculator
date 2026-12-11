@@ -164,3 +164,65 @@ in box 03. The initial spacing and unbounded SVG height did not meet the desired
 fit. Corrected with a compact desktop form, smaller spacing, sticky action bar,
 viewport-bounded diagram height, and navigation above the cards. All 18 local
 regression checks pass; visual verification on the new preview remains pending.
+
+## Junction-marker defect - December 10, 2026
+
+Andrew identified a dot on the right rail between two 10-ohm resistors that
+should mark the left split from a 1-megohm resistor. A dedicated regression
+reproduced the missing left dot while existing connectivity tests still passed,
+distinguishing marker placement from a calculation/wiring defect. Changed dot
+placement to derive actual three-or-more-direction wire joins after rendering,
+instead of using nested group endpoints. All 19 local tests pass after the fix;
+deployed retest is pending. Used an isolated branch based on the current layout
+to preserve Shawn's ongoing work; the five-resistor extension remains deferred.
+
+## Repetitive alternatives — December 10, 2026
+
+Andrew supplied two 123456-ohm result screenshots where options 2 and 3 used
+identical resistor values and only swapped two series components, asking for
+new circuits using different values. Three regression tests reproduced the
+unhelpful repetition. Changed result selection to the best circuit per distinct
+set of resistor values, followed by the best three set representatives. Repeated
+values within a circuit remain allowed; fewer qualifying sets yield fewer cards.
+All 24 local engine/API/SVG/navigation tests pass, including independent grouped
+best-match comparisons. Local output now replaces the duplicate 10-ohm variant
+with a qualifying 100-ohm alternative. Deployed retest and peer review are pending.
+
+## Unhelpful extra-component variants — December 10, 2026
+
+Andrew reported that the 687-ohm alternatives add 10/100-ohm resistors to the
+best circuit, increasing component count and worsening accuracy. A regression
+confirmed three results where the requested behavior is one. Added a final
+shortlist filter that removes worse/equal-error strict component-multiset
+extensions, without filling their slots again. Added parts remain eligible when
+they improve accuracy. Updated independent result-selection oracles and the
+browser API utility for the new result counts. All 26 local tests pass; the
+deployed retest is pending. Original evidence and prior selection-rule history
+are retained.
+
+## Missing simple alternative — December 10, 2026
+
+Andrew asked why a valid 470+220-ohm series network was missing from a 687-ohm
+search. The previous fix pruned a three-candidate accuracy shortlist without
+looking further; it therefore missed useful low-component options. A regression
+reproduced one result instead of the requested meaningful alternatives. Replaced
+that policy with best accuracy first, then count-first searches over remaining
+eligible candidates, retaining different value sets and suppressing worse
+extra-part copies. The result now includes 690 ohms at 0.436681...% error using
+two parts, alongside the accurate three-part match and a simpler two-part
+parallel option. All 27 local tests pass; deployed retest is pending. Historical
+failures, prior policy evidence and pending peer review remain recorded.
+
+## Catalog expansion — December 10, 2026
+
+Andrew requested 1 ohm, 220 kohms, 470 kohms and 2.2 megohms. Added them to the
+browser and a shared server/engine catalog, updating counts, validation, test
+utility and documentation. All 31 local tests pass, including new-value exact
+API requests, all-16 default selection, four-component extremes and full-catalog
+resource checks. A local dry run of the updated console utility passed 14/14.
+
+Measurements showed a complete 16-value pass needs 737808 assignments and three
+passes can need 2213424. Raised the work cap to 2.5 million. Loaded local timing
+reached approximately 924 ms, so the shared time ceiling is now two seconds.
+The four-resistor cap and target bounds are unchanged. Deployed visual/timing
+verification and peer review remain pending; earlier catalog evidence is retained.

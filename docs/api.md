@@ -17,14 +17,16 @@ production acceptance remain pending.
 ```
 
 All fields are required JSON numbers/arrays, with no unit strings. Target bounds
-are 0.2–10,000,000 ohms. Select 1–12 distinct values from the approved catalog.
+are 0.2–10,000,000 ohms. Select 1–16 distinct values from the approved catalog,
+including the December 10 additions 1, 220000, 470000, and 2200000 ohms.
 Maximum count is an integer 1–4; error allowance is 0–25%. Repeated use of enabled
 values in a circuit is unlimited. UI defaults remain all values, four resistors,
 and 5%; callers must still supply them explicitly.
 
 HTTP 200 contains `results` (0–3), a readable `message`, and `search` metadata:
-`candidatesChecked` (unique valued graphs), `assignmentsChecked` (including
-symmetry duplicates), and `durationMs` (server search time, not network latency).
+`candidatesChecked` (unique valued graphs in the complete first pass),
+`assignmentsChecked` (all passes including symmetry duplicates), `searchPasses`
+(1–3), and `durationMs` (whole server search time, not network latency).
 No match is an empty result array after a completed search.
 
 Every result has:
@@ -40,8 +42,18 @@ Every result has:
 - `components`: one ohm value per resistor, including repeated values; group
   quantities for a component list if desired.
 
-Rank by unrounded absolute percentage error, then fewer resistors, then opaque
-identifier. Equivalent resistance alone does not define uniqueness. Real resistor
+The first result minimizes unrounded error, then count, then canonical ID.
+Each subsequent option minimizes resistor count, then error, then ID, across
+the remaining qualifying search space. Skip a candidate if its distinct value
+set matches a selected option, or if it contains every part/quantity of a selected
+option, has more components, and is no more accurate. Ignore order and quantities
+only for the value-set comparison; multiset extension checks respect quantities.
+For example, [1000] and [1000,1000] share one value set; [1000,10000] is different.
+At most three results are returned, with fewer when no further useful options
+exist. The search does not stop at three accuracy-only candidates. This compares
+component count and accuracy, not purchase prices. Graph canonical IDs still identify
+the actual circuit; no API field is removed or added for this selection policy.
+Equivalent resistance alone does not define uniqueness. Real resistor
 manufacturing tolerance and power ratings are outside these statistics. See
 [coverage and numerical precision](topology-coverage.md).
 

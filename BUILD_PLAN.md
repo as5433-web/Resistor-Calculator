@@ -49,7 +49,7 @@ Every control needs a programmatic label, visible keyboard focus, and useful val
 
 ## 3. Scope boundaries
 
-The committed product uses plain HTML/CSS/JavaScript, Node.js, and Express. It supports exactly the approved catalog: 10, 100, 220, 330, 470, 1,000, 2,200, 4,700, 10,000, 47,000, 100,000, and 1,000,000 ohms.
+The committed product uses plain HTML/CSS/JavaScript, Node.js, and Express. The user expanded the approved catalog on December 10 to: 1, 10, 100, 220, 330, 470, 1,000, 2,200, 4,700, 10,000, 47,000, 100,000, 220,000, 470,000, 1,000,000, and 2,200,000 ohms. All 16 values are enabled by default.
 
 No accounts, database, file uploads, custom resistor values, paid services, or external calculation API are needed. Do not increase the four-resistor cap without an agreed scope change and performance verification.
 
@@ -105,14 +105,14 @@ The starter `/api/hello` route can remain through initial deployment verificatio
 | Item | Initial implementation choice |
 | --- | --- |
 | Target resistance | 0.1–10,000,000 ohms inclusive; positive finite JSON number |
-| Enabled values | 1–12 distinct values from the fixed catalog; reject duplicates and noncatalog entries |
+| Enabled values | 1–16 distinct values from the fixed catalog; reject duplicates and noncatalog entries |
 | Resistor maximum | Integer 1–4; default UI value 4 |
 | Error allowance | Finite number 0–25% inclusive; default UI value 5% |
 | Request body | Explicit 4 KiB JSON limit |
 | Results | At most 3 |
-| Search budget | Provisional ceiling of 1,000,000 candidate evaluations and 1 second of search time per request; confirm against measured complete-search requirements before release |
+| Search budget | Expanded-catalog limit: 2,500,000 attempted assignments and 2 seconds across all passes; full 16-value searches need at most 2,213,424 assignments; confirm deployed timings before release |
 
-The broad target range deliberately allows valid targets with no available solution. With the full catalog and four resistors, 2.5 ohms and 4 megohms are the attainable extreme values. Targets outside those extremes still require correct error-based qualification; do not reject them merely because an exact match is impossible.
+The broad target range deliberately allows valid targets with no available solution. With the expanded catalog and four resistors, 0.25 ohms and 8.8 megohms are the attainable extremes. Targets outside those extremes still require correct error-based qualification; do not reject them merely because an exact match is impossible. The supported target range remains 0.1–10,000,000 ohms.
 
 Measure candidate counts and runtime before treating the provisional budget as final. Account for simultaneous requests and cold starts. If complete supported searches cannot finish reliably, optimize enumeration or use bounded precomputation; do not silently narrow topology coverage or component choices. Update documented implementation limits when evidence warrants it without changing the confirmed product scope.
 
@@ -123,8 +123,8 @@ Measure candidate counts and runtime before treating the provisional budget as f
 3. Independently enumerate small undirected multigraphs with distinct terminals and at most four resistor edges. Parallel edges must be permitted. Remove invalid networks and compare their topologies against the runtime generator. Use graph isomorphism with interchangeable terminal labels to avoid counting redrawings as new networks.
 4. Record why the implemented generator covers all valid layouts at the supported cap. If any valid graph escapes series/parallel representation, add support before claiming complete coverage. General bridge handling is not assumed just because mixed circuits work.
 5. Cross-check equivalent resistance with an independent nodal-analysis solver in verification, plus hand-calculated series, parallel, and mixed fixtures.
-6. Define uniqueness by component-valued electrical graph up to node relabeling and terminal reversal. Different drawings or operand orders of the same network are duplicates. Distinct networks with the same equivalent resistance may remain separate choices. Do not deduplicate solely by resistance.
-7. Rank by unrounded absolute percentage error, then fewer resistors, then canonical identifier. Round only presentation values. Specify a small, scale-aware numerical comparison policy for exact matches and tolerance boundaries and test it so it cannot materially widen the user's allowance.
+6. Define candidate identity by component-valued electrical graph up to node relabeling and terminal reversal. Return at most one circuit per distinct set of component values (ignore order/quantities for this diversity comparison). Preserve complete candidate coverage. Exclude extra-part extensions that contain all parts/quantities of an already selected circuit with equal or worse error. Continue seeking useful qualifying alternatives; the December 10 687-ohm clarification supersedes the earlier no-refill shortlist rule. Never invent values or silently relax filters to fill slots.
+7. First return the most accurate qualifying circuit, then seek up to two alternatives ranked by fewer resistors, lower error and canonical ID. The first result uses error, then count, then ID. Round only presentation values. Specify a small, scale-aware numerical comparison policy for exact matches and tolerance boundaries and test it so it cannot materially widen the user's allowance.
 8. Generate SVG and calculation statistics from the same structured circuit. Verify both component labels and terminal connectivity.
 
 Topology coverage and bounded runtime are release gates. Attractive diagrams do not substitute for either.

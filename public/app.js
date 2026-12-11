@@ -1,4 +1,4 @@
-const resistorValues = [10, 100, 220, 330, 470, 1000, 2200, 4700, 10000, 47000, 100000, 1000000];
+const resistorValues = [1, 10, 100, 220, 330, 470, 1000, 2200, 4700, 10000, 47000, 100000, 220000, 470000, 1000000, 2200000];
 const form = document.querySelector('#calculator-form');
 const catalog = document.querySelector('#catalog-list');
 const statusText = document.querySelector('#result-message');
@@ -45,6 +45,7 @@ resistorValues.forEach((value) => {
   checkbox.type = 'checkbox';
   checkbox.name = 'enabledValues';
   checkbox.value = String(value);
+  checkbox.defaultChecked = true;
   checkbox.checked = true;
   const text = document.createElement('span');
   text.textContent = displayValue(value);

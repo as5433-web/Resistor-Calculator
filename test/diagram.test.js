@@ -12,6 +12,7 @@ const { identity, weightedCircuitGraph, nodalResistance } = require('./helpers/g
 class Element {
   constructor(name) { this.name = name; this.attributes = {}; this.children = []; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) { return this.attributes[name] ?? null; }
   append(...children) { this.children.push(...children); }
 }
 const document = { createElement: (name) => new Element(name), createElementNS: (_, name) => new Element(name) };
@@ -107,4 +108,23 @@ test('nested parallel branches work in either order and flat groups preserve con
   verify({ type: 'parallel', children: [resistor, { type: 'series', children: [resistor, pair] }] });
   verify({ type: 'parallel', children: [{ type: 'series', children: [pair, resistor] }, resistor] });
   verify({ type: 'parallel', children: [resistor, resistor, resistor, resistor] });
+});
+
+test('nested mixed schematic marks the 1-megohm/10-ohm split rather than a straight outer rail', () => {
+  const resistor = (ohms) => ({ type: 'resistor', ohms });
+  const circuit = { type: 'parallel', children: [resistor(1000000), {
+    type: 'series', children: [resistor(1000000), {
+      type: 'parallel', children: [resistor(10), resistor(10)]
+    }]
+  }] };
+  verify(circuit);
+  const elements = descendants(render(circuit, 500001.249996875, 4));
+  const junctions = elements.filter((element) => element.attributes.class === 'junction')
+    .map(({ attributes: a }) => `${a.cx},${a.cy}`);
+  // The lower 1M resistor joins both 10-ohm branches at (205,225).
+  // (337,225) is only two overlapping vertical rails, not a branch point.
+  assert.ok(junctions.includes('205,225'), 'mark the actual three-way split on the left');
+  assert.ok(!junctions.includes('337,225'), 'do not mark a straight wire on the right');
+  assert.deepEqual(new Set(junctions), new Set(['45,170', '205,225', '337,170']));
+  assert.equal(new Set(junctions).size, junctions.length, 'no duplicate junction dots');
 });

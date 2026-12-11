@@ -1,11 +1,12 @@
 const express = require('express');
 const path = require('node:path');
 const { searchCircuits } = require('./lib/search');
+const { RESISTOR_VALUES } = require('./lib/catalog');
 
 function createApp({ search = searchCircuits } = {}) {
   const app = express();
 
-  const resistorValues = new Set([10, 100, 220, 330, 470, 1000, 2200, 4700, 10000, 47000, 100000, 1000000]);
+  const resistorValues = new Set(RESISTOR_VALUES);
   const jsonBody = express.json({ limit: '4kb', strict: true });
 
   function sendError(res, status, code, message) {
@@ -35,7 +36,7 @@ function createApp({ search = searchCircuits } = {}) {
     if (!Array.isArray(enabledValues) || enabledValues.length < 1 || enabledValues.length > resistorValues.size ||
         enabledValues.some((value) => typeof value !== 'number' || !resistorValues.has(value)) ||
         new Set(enabledValues).size !== enabledValues.length) {
-      return sendError(res, 400, 'INVALID_CATALOG', 'Choose 1–12 distinct resistor values from the approved catalog.');
+      return sendError(res, 400, 'INVALID_CATALOG', `Choose 1–${resistorValues.size} distinct resistor values from the approved catalog.`);
     }
     if (!Number.isInteger(maxResistors) || maxResistors < 1 || maxResistors > 4) {
       return sendError(res, 400, 'INVALID_RESISTOR_LIMIT', 'Maximum resistors must be an integer from 1 to 4.');
@@ -48,7 +49,7 @@ function createApp({ search = searchCircuits } = {}) {
       return res.json({
         results: outcome.results,
         message: outcome.results.length ? `${outcome.results.length} qualifying circuit${outcome.results.length === 1 ? '' : 's'} found.` : 'No circuits matched these limits. Try enabling more values or adjusting the limits.',
-        search: { candidatesChecked: outcome.candidates, assignmentsChecked: outcome.assignments, durationMs: outcome.durationMs }
+        search: { candidatesChecked: outcome.candidates, assignmentsChecked: outcome.assignments, searchPasses: outcome.passes, durationMs: outcome.durationMs }
       });
     } catch (error) {
       if (error.code === 'SEARCH_LIMIT') return sendError(res, 503, 'SEARCH_LIMIT', error.message);

@@ -397,6 +397,7 @@ complete four-branch diagram visibility, top navigation and phone visual checks
 on the new preview remain PENDING. No connected browser was available for the
 agent's visual checks; the supplied screenshots show the earlier revision.
 
+
 ## Handwritten background update - December 10, 2026
 
 User supplied three original circuit-note photos (IMG_4015/4016/4017) and
@@ -421,3 +422,242 @@ plus current API/limits documentation. Historical measurements remain unchanged.
 Local tests: 19/19 PASS, including browser-handler rejection of 0.1/0.199 ohms,
 acceptance of 0.2 ohms, and equivalent API boundary checks. git diff --check PASS.
 Manual deployed verification of the new minimum/messages remains pending.
+
+## Nested mixed-circuit junction markers — December 10, 2026
+
+Task branch: `fix/schematic-junction-markers`, based on Shawn's layout branch at
+`da0703f`. Work was isolated from the shared checkout; no five-resistor scope
+change is included. Source evidence is Andrew's screenshot of the orange/gray
+preview, target 454545 ohms, full catalog, maximum 4, error 25%, option 3.
+The screenshot's exact deployed source commit was not supplied.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| J01 | Junction location in nested mixed circuit | Calculate the supplied inputs and inspect option 3: a 1-megohm resistor in parallel with a series branch containing another 1-megohm resistor followed by two parallel 10-ohm resistors. | A junction dot at the lower 1-megohm resistor's connection to the two 10-ohm branches; no extra dot midway along the straight outer right rail. | FAIL on supplied preview: actual three-way split lacks a dot, while the corresponding height on the outer right rail has a spurious dot. Existing wire connectivity and calculated resistance are correct; this is a visual-marker defect. |
+
+Cause: the renderer added dots at each parallel group's logical branch endpoints,
+even when a nested group ended at an overlapping straight wire. Fix: finish
+drawing the wires, then mark only points with three or more distinct outgoing
+wire directions. Deduplicate coincident points/directions so overlapping vertical
+rails do not create false junctions. This preserves resistor symbols, circuit
+data, wires and API statistics.
+
+The added regression fixture initially failed because the lower-left split was
+unmarked. After repair it checks the split's dot, absence of the false right-rail
+dot, the exact three true branching points and absence of duplicate markers.
+The existing independent SVG wire-connectivity comparison across all 18 supported
+topologies continues to pass. Full local suite: 19 tests PASS, including API,
+search, SVG and circuit navigation. Runtime: VS Code's bundled Node 24.22.3;
+dependencies resolved from the existing checkout via NODE_PATH. No clean npm
+installation or browser visual verification is claimed.
+
+J01 deployed retest: PENDING. Open the new fix-branch preview, repeat the
+454545-ohm/default-catalog/max-four/25% case, and inspect option 3. Confirm the
+dot is at the lower-left split, no false dot is on the straight right rail, and
+all four component labels and connections remain correct. Peer review and merge
+remain pending.
+
+## Different resistor-value options — December 10, 2026
+
+Task branch: `andrew/diverse-resistor-options`. Based on Shawn's interface and
+handwritten background at `1997c3f`, with the prior junction-marker fix integrated.
+An append-only TESTING.md merge conflict was resolved by retaining both the
+background and junction evidence sections. No contributor's implementation was
+discarded. Shared working checkout and existing review branches were untouched.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| V01 | Useful alternatives for 123456 ohms | Full catalog, maximum 4, error 25%; inspect circuits 2 and 3. | Alternatives use different resistor values instead of reordered copies of the same parts. | FAIL on supplied preview: screenshots show the same [10,47000,47000,100000] parts and resistance, merely reversing the 10-ohm/47-kohm order in one series branch. |
+
+Confirmed policy: group qualifying circuits by their distinct resistor-value set,
+ignoring order and quantities; retain the best-ranked circuit in each set and
+return the best three representatives. Unlimited reuse within a circuit remains
+allowed. If fewer value sets qualify, return fewer results. Graph identity and
+the complete 18-topology / 94486-valued-graph full-catalog coverage are preserved;
+only presentation selection changes. API statistics and filter limits are intact.
+
+Regression evidence: three new tests failed against the old selection policy.
+After the change, all 24 local search/API/SVG/navigation tests pass. Checks cover
+the reported target, retaining the global best result, different value sets,
+later better candidates replacing earlier representatives, restricted-catalog
+one-result behavior, API message/shape, deterministic ranking and independent
+nodal/exhaustive comparison of the best result for each two-value set and the
+top-three representatives across a three-value catalog.
+
+Local result for target 123456 ohms / all values / maximum four / 25%:
+
+| Option | Components in ohms | Equivalent ohms | Absolute error |
+| --- | --- | --- | --- |
+| 1 | 100000, 47000, 47000 | 123500 | about 0.035640% |
+| 2 | 100000, 47000, 10, 47000 | 123502.49973407085 | about 0.037665% |
+| 3 | 100000, 47000, 100, 47000 | 123524.9734325186 | about 0.055869% |
+
+Local full-catalog benchmark: roughly 21–30 ms for five samples, including the
+0.1-ohm / 10-megohm no-match extremes. Every query still attempts 235308 assignments
+and evaluates 94486 graph candidates. Runtime was VS Code's bundled Node 24.22.3,
+with existing dependencies resolved via NODE_PATH for API checks. This is not a
+deployed performance result or clean-install verification.
+
+V01 deployed retest: PENDING on the new branch preview. Repeat the reported
+inputs and inspect all three cards for different value sets; the new third
+option should use 100 ohms instead of the reordered 10-ohm variant. Also check
+target 1000 ohms / only 1000 enabled / maximum four / 25% returns just one best
+result, with no invented alternatives. Peer review and final production checks
+remain pending. Earlier evidence showing several options with the same value
+set describes the previous policy and is not acceptance of the updated behavior.
+
+## Unnecessary extra-resistor variants — December 10, 2026
+
+Follow-up on `andrew/diverse-resistor-options`, with compatible panel styling
+from Shawn's `70299e2` integrated. Andrew supplied screenshots of target 687
+ohms, full catalog, maximum four, error 25%, asking to return only the first
+circuit because the other two add components and are less accurate.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| U01 | Worse extra-part alternatives | Calculate 687 ohms / all values / maximum 4 / 25%; inspect the three cards. | Retain the best circuit and hide extensions that add resistors without improving accuracy; do not fill their slots again. | FAIL on supplied preview: best uses [1000,2200,1000000], count 3; alternatives contain those same parts plus 10 or 100 ohms, count 4. Rounded statistics look identical but unrounded error is worse. |
+
+Confirmed selection update: first form the best-three distinct-value-set
+shortlist, then remove a circuit whose component multiset contains all parts
+of another shortlisted circuit, with more components and no accuracy benefit.
+Compare unrounded errors and quantities; no real component prices are modeled.
+Do not refill discarded slots. Different combinations or more accurate larger
+circuits remain eligible. This supersedes the expectation of three results in
+V01 when its extra-part variants are also worse.
+
+The 687-ohm regression initially failed (three results instead of one). After
+repair, all 26 local engine/API/SVG/navigation tests pass. Independent nodal /
+exhaustive oracles now apply the grouped shortlist and multiset-suppression
+rules. Other checks retain useful different combinations, validate one-result
+API messages and navigation handling, and prove extra components remain allowed
+when they improve the match (target 687.04 ohms). Coverage and filter tests pass.
+
+Observed local outputs:
+
+- 687 ohms: one circuit, [1000,2200,1000000], 687.0276684779215 ohms,
+  0.004027434923064337% error, count 3.
+- 123456 ohms: one circuit, [100000,47000,47000], 123500 ohms; the previously
+  added 10/100-ohm alternatives are now correctly suppressed as worse extensions.
+- 1500 ohms with full catalog: two useful circuits remain; the exact three
+  1-kohm mixed result and the different [2200,10,4700] combination. The worse
+  extra-1-megohm extension is removed.
+
+The browser API-check utility's full-catalog 1500-ohm expectation is updated to
+two results. Previously recorded A01–A14 results describe their earlier build;
+the updated utility passed all 14 requests in an ephemeral local-server dry run,
+while its deployed run remains pending. U01 retest is also pending:
+open the latest branch preview and repeat the 687-ohm case; expect just one
+schematic, count 3, with no active navigation to padded alternatives. Review and
+production acceptance remain pending.
+
+## Simple valid alternatives — December 10, 2026
+
+Andrew observed that 470 + 220 = 690 ohms was missing for target 687 ohms despite
+being within the selected 25% allowance and four-resistor maximum. Error is
+100 * 3 / 687 = 0.4366812227...%. The screenshot shows only the more accurate
+three-resistor best match. This confirms the previous one-result behavior while
+revealing an overly restrictive selection rule; it is not an invalid circuit.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| S01 | Useful two-resistor alternative | Target 687 ohms, full catalog, maximum 4, error 25%. | Preserve the best match and include useful simpler circuits such as 470+220 in series, while excluding padded worse extensions. | FAIL on supplied preview: the three-closest-only shortlist/no-refill policy removed padding but never considered the valid two-part series alternative. |
+
+Corrected policy: first globally best accuracy (then count/ID); remaining slots
+favor fewest components, then accuracy/ID. Search all eligible candidates for
+each alternative; keep distinct value sets and exclude worse extensions of an
+already selected circuit. This supersedes the earlier blanket no-refill rule.
+It neither relaxes filters nor requires three results when no useful options
+exist. Actual local result for the reported case:
+
+| Position | Network | Ohms | Error | Count |
+| --- | --- | --- | --- | --- |
+| Best | 1000, 2200 and 1000000 in parallel | 687.0276684779215 | 0.004027434923064337% | 3 |
+| Alternative | 1000 and 2200 in parallel | 687.5 | 0.07278020378457059% | 2 |
+| Alternative | 220 and 470 in series | 690 | 0.4366812227074236% | 2 |
+
+The new regression initially failed (one result instead of three). All 27 local
+engine/API/SVG/navigation tests now pass. Independent exhaustive graph/nodal
+oracles check the new accuracy-first/count-first choice order. Tests retain
+repeated-value/graph coverage, exact-boundary behavior, different value sets,
+one-result restricted catalogs, removal of padded extensions, and a resource
+budget shared across passes. Full unique-graph coverage remains 94486 in the
+first pass for the full catalog; the reported example uses three passes and
+235908 total assignments. All passes share the one-second/million-assignment
+limits; no interrupted search is returned as complete.
+
+Local benchmark: approximately 9.7–28.9 ms for five full-catalog cases, including
+no-match extremes and an exact 250-ohm query that required the worst-case three
+full passes (705924 assignments). Alternative passes stop at the lowest feasible
+resistor count after checking all templates of that count. No unbounded cache
+or full candidate list is retained. Runtime remains bundled Node 24.22.3 with
+existing dependencies; no deployed timing or fresh npm install is claimed.
+
+The browser check utility now expects three full-catalog 1500-ohm options,
+94486 unique graphs, total assignments within 235308–1000000 and three search
+passes. Earlier deployed utility runs describe their earlier selection rules.
+The updated utility was dry-run against an ephemeral local server; all 14
+checks passed. This does not substitute for its next deployed run.
+S01 visual/deployed retest is PENDING on the latest preview: inspect the three
+687-ohm results above, verify count/error/diagrams, and ensure the previous
+10/100-ohm padded four-part variants are absent. Peer review remains pending.
+
+## Approved catalog expansion — December 10, 2026
+
+Branch: `andrew/expand-resistor-catalog`, isolated from the shared layout checkout
+and based on the latest simple-alternatives implementation. Andrew requested
+1 ohm, 220 kohms, 470 kohms and 2.2 megohms. The catalog now has 16 values, all
+enabled by default. API values are 1, 220000, 470000 and 2200000 ohms.
+
+`lib/catalog.js` is the shared server/engine source. The browser list, initial
+selection count, validation message, benchmark and console utility were updated.
+Checkbox defaultChecked is set so native Reset defaults restores the enabled
+catalog rather than clearing dynamically created checkboxes.
+No custom component entry or five-resistor scope is introduced. Target limits,
+default 5% error allowance and four-resistor cap remain unchanged. Previously
+recorded 12-value tests and timings describe the earlier catalog, not this build.
+
+| ID | Local check | Expected | Actual |
+| --- | --- | --- | --- |
+| C16-01 | Inspect actual browser-generated checkboxes and labels | Sixteen enabled values; 1 ohm / 220 kohm / 470 kohm / 2.2 megohm labels; correct Select all / Clear all counts | PASS in the actual-handler DOM fixture: 16 of 16, then 0 of 16, then 16 of 16 |
+| C16-02 | API request with each new value as sole enabled value, same target, maximum 1, error 0% | 200 with exact single-resistor result | PASS for 1, 220000, 470000 and 2200000 |
+| C16-03 | Full 16-value request; oversized selection of 17 entries | Full approved selection accepted; selection above 16 rejected consistently | PASS: full request 200, excess request 400 INVALID_CATALOG and readable 1–16 message |
+| C16-04 | Four 1-ohm parallel / four 2.2-megohm series fixtures | 0.25 ohms / 8800000 ohms; count 4 | PASS |
+| C16-05 | Complete full-catalog exact 250-ohm search | Complete all three passes within bounded search and valid nodal statistics | PASS: 290328 unique graphs, 2213424 assignments, three passes, qualifying results |
+
+All 31 local search/API/SVG/navigation/catalog tests pass. The updated 14-request
+browser utility also passed in a local ephemeral-server dry run. Existing
+12-value fixtures remain as supported-subset regressions; no prior result is
+reclassified as a 16-value deployed pass.
+
+Expanded-catalog probes: 737808 assignments per full pass, 290328 unique graphs.
+Three full passes require 2213424 assignments, exceeding the old one-million
+cap. The new cap is 2500000, with a 2000 ms shared time limit. Direct local probes
+took roughly 229–783 ms; a subsequent loaded run measured 302–924 ms, including
+the three-full-pass 250-ohm exact case. The time ceiling was raised to provide
+headroom beyond the loaded sample, while keeping explicit work/time limits.
+Runtime: bundled Node 24.22.3, existing dependencies via NODE_PATH. These checks
+do not establish a fresh npm install, deployed speed or browser visual layout.
+
+Catalog visual/deployed retest: PENDING. On the new preview confirm 16 of 16
+values selected and the four new labels. Calculate each new target with just
+its matching value enabled, maximum 1, error 0%; expect the exact one-resistor
+result. Recheck the 687-ohm useful alternatives with all 16 enabled, phone/laptop
+readability, and full-catalog response timing. Peer review and production release
+remain pending.
+
+## Combined catalog/layout build and 4x4 grid - December 10, 2026
+
+Merged catalog build ae89dde into layout build 66be831 on
+shawn/layout-circuit-viewer, as requested from the deployment screenshot.
+Preserved the 0.2-ohm browser/server target minimum and both boundary/catalog
+regression tests. Integrated catalog expansion, useful-result selection and
+schematic junction fixes inherited by the catalog build. Resolved overlapping
+API/limits documentation to describe 16 values and the current search budget.
+Both branches' historical test evidence is retained.
+
+Catalog layout: four columns/four rows for the 16 values above 1000px; retain two
+columns at smaller widths for readability. Local combined suite: 32/32 PASS,
+covering API, minimum target, catalog/bulk selection, navigation, independent
+network calculations, useful alternatives and SVG connectivity/junctions.
+Manual deployed 4x4 layout/phone regression and combined-build acceptance remain
+PENDING. Earlier preview passes do not automatically verify this merged build.

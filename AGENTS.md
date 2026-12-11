@@ -65,10 +65,11 @@ The user confirmed that the instructor approved the Statistics feature and that 
 
 ### Supported resistor values
 
-The user selected this fixed catalog for resistor calculations:
+The user selected this fixed catalog for resistor calculations, expanded to 16 values on December 10, 2026:
 
 | Display value | API/calculation value in ohms |
 | --- | --- |
+| 1 Ω | 1 |
 | 10 Ω | 10 |
 | 100 Ω | 100 |
 | 220 Ω | 220 |
@@ -80,7 +81,10 @@ The user selected this fixed catalog for resistor calculations:
 | 10 kΩ | 10000 |
 | 47 kΩ | 47000 |
 | 100 kΩ | 100000 |
+| 220 kΩ | 220000 |
+| 470 kΩ | 470000 |
 | 1 MΩ | 1000000 |
+| 2.2 MΩ | 2200000 |
 
 Use only these component values when generating resistor networks. Validate submitted component values against this catalog on the server. Enable the entire catalog by default; users may filter it to a subset. Assume unlimited quantities of each enabled value, allowing repeated use within a circuit. The target resistance may differ from catalog values, subject to the supported target range. Do not add custom component values without a user-requested scope change.
 
@@ -131,6 +135,8 @@ These are implementation safeguards for the proposed calculator:
 - Allow repeated resistor values without quantity constraints. Enforce the user's maximum resistor count and the server's four-resistor hard cap on every returned circuit.
 - Return only networks meeting the selected supported limits. Distinguish no match from invalid input.
 - Deduplicate equivalent representations so reordered copies of a network do not count as unique diagrams. Define the uniqueness rule in the project documentation.
+- User-confirmed result selection (December 10, 2026, clarified with the 687-ohm example): return the most accurate qualifying circuit first, breaking ties by fewer resistors and canonical ID. Then seek up to two useful alternatives across the qualifying search space, prioritizing fewer resistors, then lower error and canonical ID. Return at most one circuit per distinct set of resistor values, ignoring order and quantities for this set comparison; repeated values within a circuit remain allowed. Return fewer results when no further useful alternatives exist. Do not invent components or relax filters. Candidate graph identity/coverage stays independently verified.
+- User-confirmed useful-alternative rule (December 10, 2026): exclude a candidate that contains every component value and quantity of an already selected circuit, adds more resistors, and has equal or worse unrounded error. Continue seeking simpler or genuinely different qualifying options; do not stop at a truncated accuracy-only shortlist. This supersedes the earlier blanket no-refill rule, which missed valid simpler alternatives such as 470 + 220 ohms. Component count is the comparison here; no actual purchase prices are estimated.
 - Use deterministic ranking, such as lowest error followed by fewest resistors, and document it.
 - Bound catalog-selection size, component count, candidate generation, and computation time. A stricter error tolerance alone does not guarantee a bounded search.
 - Render diagrams from structured circuit data, preferably with browser-native SVG or canvas. Ensure displayed connections and values match the server's calculation.

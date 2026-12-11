@@ -104,3 +104,20 @@ test('target minimum rejects below 0.2 ohms and accepts the boundary', async () 
   await ui.submit();
   assert.equal(ui.get('#result-message').dataset.kind, 'success');
 });
+
+test('all 16 approved values are enabled and labeled, with working bulk selection', () => {
+  const ui = setup();
+  const expected = [1, 10, 100, 220, 330, 470, 1000, 2200, 4700, 10000, 47000, 100000, 220000, 470000, 1000000, 2200000];
+  const inputs = ui.get('#catalog-list').querySelectorAll('input');
+  assert.deepEqual(inputs.map((input) => Number(input.value)), expected);
+  assert.ok(inputs.every((input) => input.checked));
+  assert.ok(inputs.every((input) => input.defaultChecked), 'native Reset defaults restores every approved value');
+  assert.equal(ui.get('#selection-count').textContent, '16 of 16 values selected');
+  const labels = ui.get('#catalog-list').children.map((label) => label.children[1].textContent);
+  for (const label of ['1 Ω', '220 kΩ', '470 kΩ', '2.2 MΩ']) assert.ok(labels.includes(label));
+  ui.click('#clear-all');
+  assert.equal(ui.get('#selection-count').textContent, '0 of 16 values selected');
+  ui.click('#select-all');
+  assert.ok(inputs.every((input) => input.checked));
+  assert.equal(ui.get('#selection-count').textContent, '16 of 16 values selected');
+});
