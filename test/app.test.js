@@ -91,3 +91,16 @@ test('input changes and reset clear old circuits and new searches start at circu
   assert.equal(ui.get('#circuit-navigation').hidden, true);
   assert.equal(ui.visible().length, 0);
 });
+
+test('target minimum rejects below 0.2 ohms and accepts the boundary', async () => {
+  const ui = setup();
+  for (const value of ['0.1', '0.199']) {
+    ui.get('#target-value').value = value;
+    await ui.submit();
+    assert.equal(ui.get('#result-message').dataset.kind, 'error');
+    assert.match(ui.get('#result-message').textContent, /0\.2/);
+  }
+  ui.get('#target-value').value = '0.2';
+  await ui.submit();
+  assert.equal(ui.get('#result-message').dataset.kind, 'success');
+});

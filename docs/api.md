@@ -17,7 +17,7 @@ production acceptance remain pending.
 ```
 
 All fields are required JSON numbers/arrays, with no unit strings. Target bounds
-are 0.1–10,000,000 ohms. Select 1–12 distinct values from the approved catalog.
+are 0.2–10,000,000 ohms. Select 1–12 distinct values from the approved catalog.
 Maximum count is an integer 1–4; error allowance is 0–25%. Repeated use of enabled
 values in a circuit is unlimited. UI defaults remain all values, four resistors,
 and 5%; callers must still supply them explicitly.

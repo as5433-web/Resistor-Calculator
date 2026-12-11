@@ -117,8 +117,8 @@ form.addEventListener('submit', async (event) => {
   const target = Number(document.querySelector('#target-value').value) * Number(document.querySelector('#target-unit').value);
   const maxResistors = Number(document.querySelector('#max-resistors').value);
   const maxErrorPercent = Number(document.querySelector('#max-error').value);
-  if (!Number.isFinite(target) || target < 0.1 || target > 10000000) {
-    statusText.textContent = 'Enter a target from 0.1 Ω through 10 MΩ.'; statusText.dataset.kind = 'error'; return;
+  if (!Number.isFinite(target) || target < 0.2 || target > 10000000) {
+    statusText.textContent = 'Enter a target from 0.2 Ω through 10 MΩ.'; statusText.dataset.kind = 'error'; return;
   }
   if (selectedValues().length === 0) {
     statusText.textContent = 'Select at least one resistor value to continue.'; statusText.dataset.kind = 'error';

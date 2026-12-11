@@ -29,8 +29,8 @@ function createApp({ search = searchCircuits } = {}) {
       return sendError(res, 400, 'INVALID_INPUT', 'Request body must be a JSON object.');
     }
     const { targetOhms, enabledValues, maxResistors, maxErrorPercent } = body;
-    if (typeof targetOhms !== 'number' || !Number.isFinite(targetOhms) || targetOhms < 0.1 || targetOhms > 10000000) {
-      return sendError(res, 400, 'INVALID_TARGET', 'Target resistance must be a finite number from 0.1 to 10,000,000 ohms.');
+    if (typeof targetOhms !== 'number' || !Number.isFinite(targetOhms) || targetOhms < 0.2 || targetOhms > 10000000) {
+      return sendError(res, 400, 'INVALID_TARGET', 'Target resistance must be a finite number from 0.2 to 10,000,000 ohms.');
     }
     if (!Array.isArray(enabledValues) || enabledValues.length < 1 || enabledValues.length > resistorValues.size ||
         enabledValues.some((value) => typeof value !== 'number' || !resistorValues.has(value)) ||

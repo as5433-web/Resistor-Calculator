@@ -53,7 +53,7 @@ test('reject malformed, empty, oversized, primitive and unsupported bodies consi
 test('validate every API input including required fields, types, catalog and limits', async () => {
   await withServer(createApp(), async (url) => {
     const invalid = {
-      targetOhms: [null, '1500', 0, -1, 0.09, 10000001, '1500ohms'],
+      targetOhms: [null, '1500', 0, -1, 0.09, 0.1, 0.199, 10000001, '1500ohms'],
       enabledValues: [null, [], [1000, 1000], [999], ['1000'], 1000],
       maxResistors: [null, '3', 0, 5, 1.5],
       maxErrorPercent: [null, '5', -1, 25.01]
@@ -63,7 +63,7 @@ test('validate every API input including required fields, types, catalog and lim
       assert.equal((await post(url, JSON.stringify(missing))).status, 400, `missing ${field}`);
       for (const value of values) assert.equal((await post(url, JSON.stringify({ ...valid, [field]: value }))).status, 400, `${field}: ${JSON.stringify(value)}`);
     }
-    for (const targetOhms of [0.1, 10000000]) {
+    for (const targetOhms of [0.2, 10000000]) {
       assert.equal((await post(url, JSON.stringify({ ...valid, targetOhms, maxErrorPercent: 25 }))).status, 200);
     }
     for (const maxResistors of [1, 2, 3, 4]) {

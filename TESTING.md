@@ -412,3 +412,12 @@ returns HTTP 200, image/jpeg, and valid JPEG signature bytes from the Express
 server. git diff --check PASS. Desktop/phone appearance, overlay strength and
 readability on the updated deployment remain PENDING; no browser visual pass
 is claimed.
+
+## Target minimum update - December 10, 2026
+
+User requested a supported target minimum of 0.2 ohms. Updated the target input
+minimum/help text, results validation message, browser check and server check,
+plus current API/limits documentation. Historical measurements remain unchanged.
+Local tests: 19/19 PASS, including browser-handler rejection of 0.1/0.199 ohms,
+acceptance of 0.2 ohms, and equivalent API boundary checks. git diff --check PASS.
+Manual deployed verification of the new minimum/messages remains pending.
