@@ -4,6 +4,12 @@ Semester project by Andrew Soleiman and Shawn Leyson. The calculator searches se
 
 See [BUILD_PLAN.md](BUILD_PLAN.md) for the product scope, phased implementation roadmap, verification gates, and submission checklist. The plan describes future work; it does not mark features or tests as completed.
 
+The interface uses a warm gray and orange palette. On wider screens, target and
+catalog controls sit on the left and the results panel stays pinned on the right
+as you scroll. On phones, the panels stack. Results show one schematic at a time;
+Previous and Next circuit cycle through the available matches. The counter shows
+the current circuit, and navigation is disabled when there is only one match.
+
 ## Run locally
 
 Install Node.js LTS (including npm), then run from the repository root:

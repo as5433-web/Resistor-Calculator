@@ -312,3 +312,25 @@ failure is preserved. Remaining work includes keyboard/accessibility and network
 failure/recovery checks, final regression evidence for the release revision,
 Shawn's review, production deployment verification, and shared submission work.
 These confirmations do not claim a merge, production release, or full acceptance.
+
+## Layout and circuit viewer update - December 10, 2026
+
+Branch: `shawn/layout-circuit-viewer`. Requested palette: #78726D, #ADA69C,
+#D6D3CE, #FF8500, #FF5700. Boxes 01/02 occupy the left column; box 03 is
+sticky on the right above 760px, with a stacked layout on smaller screens.
+Previous/Next circuit buttons wrap through one visible schematic at a time.
+
+Local automated verification: 18/18 tests PASS using the bundled Node runtime
+(`node --test test/search.test.js test/api.test.js test/diagram.test.js test/app.test.js`).
+The three new DOM-fixture tests exercise actual app event handlers: forward/back
+cycling and wraparound; single/no-match/failure states; clearing on input/reset
+and returning to circuit one on recalculation. Existing API, search and SVG
+connectivity regressions also pass. These are automated local results, not
+manual browser or deployed results. `git diff --check` passes.
+
+Manual verification pending: no connected browser was available to this agent
+(the browser inventory was empty). On the new preview, inspect the palette and
+left/right layout at laptop size, scroll to confirm the pinned results panel,
+cycle three matches with mouse and keyboard, test a single/no-match request,
+and check the stacked phone layout and readable schematics. Earlier deployed
+passes above apply to earlier revisions and do not verify this visual update.

@@ -18,6 +18,7 @@
         <p class="intro">Build a resistance close to your target using values from your parts drawer.</p>
       </header>
 
+      <div class="workbench">
       <form id="calculator-form" novalidate>
         <section class="panel target-panel" aria-labelledby="target-heading">
           <div class="section-heading">
@@ -63,7 +64,15 @@
       <section class="results panel" aria-labelledby="results-heading">
         <div class="section-heading"><span class="step">03</span><div><h2 id="results-heading">Your results</h2><p id="result-message" role="status" aria-live="polite">Set your limits, then find circuits.</p></div></div>
         <div id="results-list"></div>
+        <nav class="circuit-navigation" id="circuit-navigation" aria-label="Circuit schematics" hidden>
+          <p id="circuit-position" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="navigation-actions">
+            <button type="button" class="secondary-button" id="previous-circuit" aria-controls="results-list">Previous</button>
+            <button type="button" class="primary-button" id="next-circuit" aria-controls="results-list">Next circuit <span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </nav>
       </section>
+      </div>
       <footer>Ideal nominal resistance calculations. Real resistor tolerance and power ratings are not modeled.</footer>
     </main>
   </body>

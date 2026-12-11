@@ -4,7 +4,33 @@ const catalog = document.querySelector('#catalog-list');
 const statusText = document.querySelector('#result-message');
 const resultsList = document.querySelector('#results-list');
 const submitButton = document.querySelector('#calculate-button');
+const circuitNavigation = document.querySelector('#circuit-navigation');
+const circuitPosition = document.querySelector('#circuit-position');
+const previousCircuit = document.querySelector('#previous-circuit');
+const nextCircuit = document.querySelector('#next-circuit');
+let currentCircuit = 0;
 let requestNumber = 0;
+
+function clearResults() {
+  resultsList.replaceChildren();
+  currentCircuit = 0;
+  circuitNavigation.hidden = true;
+  circuitPosition.textContent = '';
+}
+
+function showCircuit(index) {
+  const cards = [...resultsList.children];
+  if (!cards.length) return;
+  currentCircuit = (index + cards.length) % cards.length;
+  cards.forEach((card, cardIndex) => { card.hidden = cardIndex !== currentCircuit; });
+  circuitPosition.textContent = `Circuit ${currentCircuit + 1} of ${cards.length}`;
+  circuitNavigation.hidden = false;
+  previousCircuit.disabled = cards.length === 1;
+  nextCircuit.disabled = cards.length === 1;
+}
+
+previousCircuit.addEventListener('click', () => showCircuit(currentCircuit - 1));
+nextCircuit.addEventListener('click', () => showCircuit(currentCircuit + 1));
 
 function displayValue(ohms) {
   if (ohms >= 1000000) return `${ohms / 1000000} MΩ`;
@@ -39,7 +65,7 @@ function updateSelectionCount() {
 function markInputsChanged() {
   requestNumber += 1;
   submitButton.disabled = false;
-  resultsList.replaceChildren();
+  clearResults();
   statusText.textContent = 'Inputs changed. Find circuits to update your results.';
   statusText.dataset.kind = '';
 }
@@ -102,7 +128,7 @@ form.addEventListener('submit', async (event) => {
     statusText.textContent = 'Use 1–4 resistors and an error allowance from 0% to 25%.'; statusText.dataset.kind = 'error'; return;
   }
   const thisRequest = ++requestNumber;
-  resultsList.replaceChildren();
+  clearResults();
   statusText.textContent = 'Searching the approved resistor values…'; statusText.dataset.kind = '';
   submitButton.disabled = true;
   try {
@@ -118,6 +144,7 @@ form.addEventListener('submit', async (event) => {
       statusText.dataset.kind = 'success'; return;
     }
     data.results.slice(0, 3).forEach(addResult);
+    showCircuit(0);
     statusText.textContent = `${Math.min(data.results.length, 3)} qualifying circuit${data.results.length === 1 ? '' : 's'} found.`;
     statusText.dataset.kind = 'success';
   } catch (error) {

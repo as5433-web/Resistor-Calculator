@@ -127,3 +127,12 @@ with maximum three and 0% error on the fixed preview. The phone result is record
 as user-reported because no phone screenshot was attached. TESTING.md D03-R1 and
 D16 preserve that evidence distinction; review and remaining acceptance work
 remain pending.
+
+## Palette and circuit viewer prompt - December 10, 2026
+
+User asked to try the supplied warm gray/orange scheme, place boxes 01/02 on
+the left, and keep box 03 on the right with a button to toggle schematics.
+Implemented a responsive two-column layout, sticky results panel, and
+Previous/Next circuit navigation with an announced position counter. The
+local 18-test suite passes, including three new actual-handler viewer checks.
+Visual/deployed confirmation remains pending because no browser was connected.
