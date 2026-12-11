@@ -38,6 +38,11 @@ directly. This follows [Vercel's Express entry-point guidance](https://vercel.co
 
 `GET /api/hello` remains available as the initial server-route example.
 
+The three-option shortlist is also trimmed for usefulness: if an option contains
+all the parts of another shortlisted circuit, adds more resistors, and is no
+more accurate, it is hidden. Those slots are not refilled just to show three
+schematics. Additional components that improve accuracy remain eligible.
+
 ## Deployment
 
 Public Vercel URL: https://resistor-calculator-nu.vercel.app

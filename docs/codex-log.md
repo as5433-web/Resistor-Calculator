@@ -187,3 +187,15 @@ values within a circuit remain allowed; fewer qualifying sets yield fewer cards.
 All 24 local engine/API/SVG/navigation tests pass, including independent grouped
 best-match comparisons. Local output now replaces the duplicate 10-ohm variant
 with a qualifying 100-ohm alternative. Deployed retest and peer review are pending.
+
+## Unhelpful extra-component variants — December 10, 2026
+
+Andrew reported that the 687-ohm alternatives add 10/100-ohm resistors to the
+best circuit, increasing component count and worsening accuracy. A regression
+confirmed three results where the requested behavior is one. Added a final
+shortlist filter that removes worse/equal-error strict component-multiset
+extensions, without filling their slots again. Added parts remain eligible when
+they improve accuracy. Updated independent result-selection oracles and the
+browser API utility for the new result counts. All 26 local tests pass; the
+deployed retest is pending. Original evidence and prior selection-rule history
+are retained.

@@ -497,3 +497,47 @@ result, with no invented alternatives. Peer review and final production checks
 remain pending. Earlier evidence showing several options with the same value
 set describes the previous policy and is not acceptance of the updated behavior.
 
+## Unnecessary extra-resistor variants — December 10, 2026
+
+Follow-up on `andrew/diverse-resistor-options`, with compatible panel styling
+from Shawn's `70299e2` integrated. Andrew supplied screenshots of target 687
+ohms, full catalog, maximum four, error 25%, asking to return only the first
+circuit because the other two add components and are less accurate.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| U01 | Worse extra-part alternatives | Calculate 687 ohms / all values / maximum 4 / 25%; inspect the three cards. | Retain the best circuit and hide extensions that add resistors without improving accuracy; do not fill their slots again. | FAIL on supplied preview: best uses [1000,2200,1000000], count 3; alternatives contain those same parts plus 10 or 100 ohms, count 4. Rounded statistics look identical but unrounded error is worse. |
+
+Confirmed selection update: first form the best-three distinct-value-set
+shortlist, then remove a circuit whose component multiset contains all parts
+of another shortlisted circuit, with more components and no accuracy benefit.
+Compare unrounded errors and quantities; no real component prices are modeled.
+Do not refill discarded slots. Different combinations or more accurate larger
+circuits remain eligible. This supersedes the expectation of three results in
+V01 when its extra-part variants are also worse.
+
+The 687-ohm regression initially failed (three results instead of one). After
+repair, all 26 local engine/API/SVG/navigation tests pass. Independent nodal /
+exhaustive oracles now apply the grouped shortlist and multiset-suppression
+rules. Other checks retain useful different combinations, validate one-result
+API messages and navigation handling, and prove extra components remain allowed
+when they improve the match (target 687.04 ohms). Coverage and filter tests pass.
+
+Observed local outputs:
+
+- 687 ohms: one circuit, [1000,2200,1000000], 687.0276684779215 ohms,
+  0.004027434923064337% error, count 3.
+- 123456 ohms: one circuit, [100000,47000,47000], 123500 ohms; the previously
+  added 10/100-ohm alternatives are now correctly suppressed as worse extensions.
+- 1500 ohms with full catalog: two useful circuits remain; the exact three
+  1-kohm mixed result and the different [2200,10,4700] combination. The worse
+  extra-1-megohm extension is removed.
+
+The browser API-check utility's full-catalog 1500-ohm expectation is updated to
+two results. Previously recorded A01–A14 results describe their earlier build;
+the updated utility passed all 14 requests in an ephemeral local-server dry run,
+while its deployed run remains pending. U01 retest is also pending:
+open the latest branch preview and repeat the 687-ohm case; expect just one
+schematic, count 3, with no active navigation to padded alternatives. Review and
+production acceptance remain pending.
+

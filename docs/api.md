@@ -45,7 +45,12 @@ then opaque identifier. Return the best qualifying circuit for each distinct
 set of resistor values, then the best three representatives. Ignore order and
 quantities when comparing value sets: [1000] and [1000,1000] belong to one set;
 [1000,10000] belongs to another. A restricted selection can therefore return
-one result even if many topologies qualify. Graph canonical IDs still identify
+one result even if many topologies qualify. After choosing the top three value-set
+representatives, remove an option if it contains every component/quantity of
+another shortlisted option, uses more resistors, and has equal or worse unrounded
+error. Do not refill removed slots with lower-ranked alternatives. This compares
+component count and accuracy, not actual component prices. Improved accuracy or
+a genuinely different parts combination can justify an alternative. Graph canonical IDs still identify
 the actual circuit; no API field is removed or added for this selection policy.
 Equivalent resistance alone does not define uniqueness. Real resistor
 manufacturing tolerance and power ratings are outside these statistics. See
