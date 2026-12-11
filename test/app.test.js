@@ -121,3 +121,51 @@ test('all 16 approved values are enabled and labeled, with working bulk selectio
   assert.ok(inputs.every((input) => input.checked));
   assert.equal(ui.get('#selection-count').textContent, '16 of 16 values selected');
 });
+
+test('equations below descriptions preserve series/parallel grouping and component units', async () => {
+  const r = (ohms) => ({ type: 'resistor', ohms });
+  const s = (...children) => ({ type: 'series', children });
+  const p = (...children) => ({ type: 'parallel', children });
+  const fixtures = [
+    [r(1), '1'],
+    [r(2200), '2.2k'],
+    [r(1000000), '1M'],
+    [s(r(1000), r(470)), '1k + 470'],
+    [p(r(1000), r(2200)), '1k//2.2k'],
+    [s(p(r(2200), r(2200000)), p(r(4700), r(1000000))), '(2.2k//2.2M) + (4.7k//1M)'],
+    [p(s(r(100), r(220)), s(r(330), r(470))), '(100 + 220)//(330 + 470)'],
+    [s(r(1000), s(r(220), r(470))), '1k + 220 + 470'],
+    [p(r(1000), p(r(2200), r(1000000))), '1k//2.2k//1M']
+  ];
+  function equivalent(node) {
+    if (node.type === 'resistor') return node.ohms;
+    const values = node.children.map(equivalent);
+    return node.type === 'series' ? values.reduce((a, b) => a + b, 0) : 1 / values.reduce((sum, value) => sum + 1 / value, 0);
+  }
+  function count(node) { return node.type === 'resistor' ? 1 : node.children.reduce((sum, child) => sum + count(child), 0); }
+  for (const [circuit, expected] of fixtures) {
+    const ui = setup();
+    const original = JSON.stringify(circuit);
+    ui.state.results = [{ ...result, circuit, equivalentResistanceOhms: equivalent(circuit), resistorCount: count(circuit) }];
+    await ui.submit();
+    const card = ui.visible()[0];
+    const descriptionIndex = card.children.findIndex((node) => node.className === 'circuit-description');
+    const equation = card.children[descriptionIndex + 1];
+    assert.equal(equation.className, 'circuit-equation');
+    assert.equal(equation.children[1].textContent, expected);
+    assert.match(card.children[descriptionIndex + 2].textContent, /\/\/ = parallel/);
+    assert.equal(JSON.stringify(circuit), original, 'formatting must preserve circuit data');
+  }
+});
+
+test('every result card retains its own equation when navigating between circuits', async () => {
+  const ui = setup();
+  ui.state.results = [result, { ...result, circuit: { type: 'series', children: [result.circuit, result.circuit] }, equivalentResistanceOhms: 2000, resistorCount: 2 },
+    { ...result, circuit: { type: 'parallel', children: [result.circuit, result.circuit] }, equivalentResistanceOhms: 500, resistorCount: 2 }];
+  await ui.submit();
+  for (const expected of ['1k', '1k + 1k', '1k//1k']) {
+    const equation = ui.visible()[0].children.find((node) => node.className === 'circuit-equation');
+    assert.equal(equation.children[1].textContent, expected);
+    ui.click('#next-circuit');
+  }
+});

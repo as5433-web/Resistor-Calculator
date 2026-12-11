@@ -8,3 +8,6 @@
 .diagram-scroll .terminal-label{fill:var(--muted);font:700 11px ui-sans-serif,system-ui,sans-serif}
 .diagram-scroll .junction{fill:var(--gray)}
 .circuit-description{margin:0;color:var(--muted);font-size:.85rem}
+.circuit-equation{margin:8px 0 0;color:var(--ink);font-size:.9rem;font-weight:650;overflow-wrap:anywhere}
+.circuit-equation code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:normal}
+.circuit-equation-key{margin:5px 0 0;color:var(--muted);font-size:.75rem;line-height:1.5}

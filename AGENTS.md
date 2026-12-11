@@ -140,6 +140,7 @@ These are implementation safeguards for the proposed calculator:
 - Use deterministic ranking, such as lowest error followed by fewest resistors, and document it.
 - Bound catalog-selection size, component count, candidate generation, and computation time. A stricter error tolerance alone does not guarantee a bounded search.
 - Render diagrams from structured circuit data, preferably with browser-native SVG or canvas. Ensure displayed connections and values match the server's calculation.
+- Below every circuit's prose description, show a compact equation derived from that same structured circuit: + for series, // for parallel, parentheses around mixed groups, and k/M prefixes for kilo/megaohms. Explain the notation and retain correct component values; flatten adjacent groups of the same type without changing series order or the source data.
 
 ## Security and data constraints
 

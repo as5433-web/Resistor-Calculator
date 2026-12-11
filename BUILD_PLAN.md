@@ -30,6 +30,7 @@ Each result card will show:
 - A readable schematic with labeled terminals, connected wires, and every component value.
 - Equivalent resistance, absolute percentage error, and resistor count.
 - A short connection description and a component list including repeated-value quantities.
+- A compact equation below the description: + for series and // for parallel, with parenthesized mixed groups and a notation/unit legend. Derive it from the same circuit as the schematic.
 - A “Best match” label on the first result, with an explanation of the ranking.
 - A target-versus-result comparison that uses text as well as color.
 

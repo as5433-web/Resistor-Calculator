@@ -103,6 +103,15 @@ function addResult(result, index) {
   structure.className = 'circuit-description';
   structure.textContent = describeCircuit(result.circuit);
   card.append(structure);
+  const equation = document.createElement('p');
+  equation.className = 'circuit-equation';
+  const expression = document.createElement('code');
+  expression.textContent = circuitEquation(result.circuit);
+  equation.append(document.createTextNode('Equation: '), expression);
+  const notation = document.createElement('p');
+  notation.className = 'circuit-equation-key';
+  notation.textContent = '+ = series; // = parallel. Values in Ω; k = kΩ, M = MΩ.';
+  card.append(equation, notation);
   resultsList.append(card);
 }
 
@@ -110,6 +119,22 @@ function describeCircuit(circuit) {
   if (circuit.type === 'resistor') return `${displayValue(circuit.ohms)} resistor`;
   const connector = circuit.type === 'series' ? ' in series with ' : ' in parallel with ';
   return circuit.children.map(describeCircuit).join(connector);
+}
+
+function circuitEquation(circuit, parentType = '') {
+  if (circuit.type === 'resistor') {
+    if (circuit.ohms >= 1000000) return `${circuit.ohms / 1000000}M`;
+    if (circuit.ohms >= 1000) return `${circuit.ohms / 1000}k`;
+    return String(circuit.ohms);
+  }
+  // Flatten associative groups without changing the supplied circuit or order.
+  function terms(node) {
+    return node.type === circuit.type ? node.children.flatMap(terms) : [node];
+  }
+  const children = circuit.children.flatMap(terms);
+  const connector = circuit.type === 'series' ? ' + ' : '//';
+  const expression = children.map((child) => circuitEquation(child, circuit.type)).join(connector);
+  return parentType && parentType !== circuit.type ? `(${expression})` : expression;
 }
 
 form.addEventListener('submit', async (event) => {

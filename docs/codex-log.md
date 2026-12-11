@@ -226,3 +226,17 @@ passes can need 2213424. Raised the work cap to 2.5 million. Loaded local timing
 reached approximately 924 ms, so the shared time ceiling is now two seconds.
 The four-resistor cap and target bounds are unchanged. Deployed visual/timing
 verification and peer review remain pending; earlier catalog evidence is retained.
+
+## Circuit equations — December 10, 2026
+
+Andrew asked to add an equation below every circuit description, using + for
+series and // for parallel. Implemented a recursive compact formatter from the
+same API circuit tree, grouping mixed operators, flattening same-type nesting,
+and preserving input/order. Added a visible operator/unit legend and wrapping
+styles. The supplied schematic has a 2.2-megohm component, so its expression
+correctly shows `(2.2k//2.2M) + (4.7k//1M)`.
+
+Two focused UI tests cover nine notation/grouping fixtures and navigation among
+three cards; all 34 local tests pass. Deployed visual/phone confirmation remains
+pending. The isolated task branch preserves the current target boundary and
+catalog/layout changes; no server computation or API schema was modified.

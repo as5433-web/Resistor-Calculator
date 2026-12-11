@@ -661,3 +661,38 @@ covering API, minimum target, catalog/bulk selection, navigation, independent
 network calculations, useful alternatives and SVG connectivity/junctions.
 Manual deployed 4x4 layout/phone regression and combined-build acceptance remain
 PENDING. Earlier preview passes do not automatically verify this merged build.
+
+## Compact circuit equations — December 10, 2026
+
+Task branch: `shawn/circuit-equations`, based on current layout/catalog build
+`96bed87`. Scope: result presentation, equation styling, UI regression coverage,
+and documentation. The current 0.2-ohm target minimum, 16-value catalog, search
+selection/limits and API behavior are preserved. Shared checkout is untouched.
+
+Andrew requested a compact equation below every circuit description. Equations
+now use + for series, // for parallel, grouped mixed expressions, k/M prefixes,
+and a visible notation/unit legend. Output derives from the same structured
+circuit as the schematic, with no mutation of API data. The screenshot's left
+parallel branch contains 2.2 megohms, so its expression is
+`(2.2k//2.2M) + (4.7k//1M)` rather than substituting 1 megohm for that component.
+
+| ID | Local UI check | Expected | Actual |
+| --- | --- | --- | --- |
+| EQ01 | Actual result handler for single, series, parallel and nested mixed fixtures | Equation directly below prose; correct ohm/k/M values, operators and grouping | PASS: nine fixtures, including the screenshot's four-component example, series inside parallel, parallel inside series and flattened same-type nesting |
+| EQ02 | Navigate three returned cards | Every card retains its own equation | PASS: single 1k, series 1k + 1k and parallel 1k//1k expressions follow the visible card |
+
+All 34 local tests pass (engine, API, SVG, navigation, catalog/boundary and
+equation checks). Tests exercise the real browser result handlers in the DOM
+fixture and assert input circuit data remains unchanged. The equation text is
+inserted with textContent, with wrapping styles for narrow cards. These checks
+do not establish a browser visual/phone or screen-reader pass. Runtime was
+bundled Node 24.22.3 with existing dependencies via NODE_PATH; no fresh install
+or extra benchmark is claimed for this presentation-only change.
+
+Equation deployed/visual retest: PENDING. On the new preview calculate 6875
+ohms, all values, maximum four, error 2%. Inspect the equation below the mixed
+schematic's description, ensuring the 2.2M component is preserved. Navigate
+through all returned circuits and verify each has its own equation. Check a
+single resistor, series and parallel result, and confirm wrapping/readability
+on phone and laptop. Peer review remains pending; prior preview evidence does
+not automatically verify this new presentation.
