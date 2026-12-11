@@ -12,6 +12,12 @@ The compact desktop form and sticky calculate/reset controls keep actions within
 reach at normal zoom; diagrams scale to a bounded height. The counter shows
 the current circuit, and navigation is disabled when there is only one match.
 
+Each schematic's description is followed by a compact equation, such as
+`(2.2k//2.2M) + (4.7k//1M)`. Here `+` means series, `//` means parallel, and
+parentheses keep mixed connections clear. Unmarked values are ohms; `k` and `M`
+indicate kiloohms and megaohms. The equation uses the same structured circuit
+data as the diagram, including repeated values.
+
 The sixteen catalog values use a 4×4 grid on desktop and two columns on smaller
 screens.
 

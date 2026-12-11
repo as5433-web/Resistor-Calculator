@@ -42,6 +42,12 @@ Every result has:
 - `components`: one ohm value per resistor, including repeated values; group
   quantities for a component list if desired.
 
+The browser derives a compact equation from `circuit` below the prose description.
+It uses + for series, // for parallel, k/M component prefixes, and parentheses
+where the connection type changes. Adjacent same-type groups are flattened for
+readability, preserving component order and data. The expression is display
+notation, not an additional API field or a separate calculation engine.
+
 The first result minimizes unrounded error, then count, then canonical ID.
 Each subsequent option minimizes resistor count, then error, then ID, across
 the remaining qualifying search space. Skip a candidate if its distinct value
