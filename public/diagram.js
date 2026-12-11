@@ -6,6 +6,17 @@
   const PARALLEL_GAP = 28;
   let nextDiagramId = 0;
 
+  // Associative groups share one layout region. Preserve series order and never
+  // change the calculation data supplied by the server.
+  function flattenGroups(node) {
+    if (node.type === 'resistor') return node;
+    const children = node.children.flatMap((child) => {
+      const normalized = flattenGroups(child);
+      return normalized.type === node.type ? normalized.children : [normalized];
+    });
+    return { type: node.type, children };
+  }
+
   function measure(node) {
     if (node.type === 'resistor') return { width: RESISTOR_WIDTH, height: RESISTOR_HEIGHT };
     const children = node.children.map(measure);
@@ -68,6 +79,7 @@
     if (node.type === 'series') {
       const totalWidth = sizes.reduce((sum, size) => sum + size.width, 0) + SERIES_GAP * (sizes.length - 1);
       let cursor = x1 + ((x2 - x1) - totalWidth) / 2;
+      addLine(svg, x1, y, cursor, y);
       for (let index = 0; index < node.children.length; index += 1) {
         const childWidth = sizes[index].width;
         const childLeft = cursor;
@@ -76,6 +88,7 @@
         renderNode(svg, node.children[index], childLeft, childRight, y);
         cursor = childRight + SERIES_GAP;
       }
+      addLine(svg, cursor - SERIES_GAP, y, x2, y);
       return;
     }
 
@@ -86,18 +99,20 @@
       addLine(svg, x1, firstY, x1, lastY);
       addLine(svg, x2, firstY, x2, lastY);
     }
-    let childY = firstY;
+    let branchTop = y - totalHeight / 2;
     for (let index = 0; index < node.children.length; index += 1) {
+      const childY = branchTop + sizes[index].height / 2;
       if (sizes.length > 1) {
         svg.append(svgElement('circle', { cx: x1, cy: childY, r: 3.5, class: 'junction' }));
         svg.append(svgElement('circle', { cx: x2, cy: childY, r: 3.5, class: 'junction' }));
       }
       renderNode(svg, node.children[index], x1, x2, childY);
-      childY += sizes[index].height + PARALLEL_GAP;
+      branchTop += sizes[index].height + PARALLEL_GAP;
     }
   }
 
   function renderCircuitDiagram(circuit, equivalentResistanceOhms, resistorCount) {
+    circuit = flattenGroups(circuit);
     nextDiagramId += 1;
     const titleId = `diagram-title-${nextDiagramId}`;
     const descriptionId = `diagram-description-${nextDiagramId}`;

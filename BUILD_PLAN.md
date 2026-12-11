@@ -232,7 +232,47 @@ Use local automated tests for graph coverage, independent resistance calculation
 
 ## 7. Ownership and collaboration
 
-Andrew owns the confirmed Statistics feature; Shawn owns Search and Filter. Allocate deployment, engine, rendering, and documentation work together at implementation kickoff rather than inventing individual contribution claims now. Both members must review and understand the calculation engine, request validation, and diagram wiring.
+The user accepted the following two-person work split. These are planned responsibilities, not claims of completed contributions. Andrew leads calculations/API and Statistics; Shawn leads the interface and Search and Filter. Both members must review and understand the calculation engine, request validation, and diagram wiring.
+
+### File and feature ownership
+
+| Area | Lead | Responsibilities and primary files | Other member's review |
+| --- | --- | --- | --- |
+| Calculation engine | Andrew | `lib/catalog.js`, `lib/circuits.js`, `lib/search.js`; evaluation, topology coverage, deduplication, ranking, resource limits | Shawn checks hand-worked fixtures, repeated values, and whether returned structures can be rendered clearly. |
+| API and validation | Andrew | `lib/validation.js`, calculation routes in `server.js`, calculation/API checks in `test/` | Shawn checks field errors and response shapes against the interface. |
+| Statistics | Andrew | Define and verify equivalent resistance, percentage error, precision, and statistic explanations; review the displayed results | Shawn integrates the agreed statistics into result cards in `public/app.js` and page markup. |
+| Calculator interface | Shawn | `public/index.html`, `public/styles.css`, `public/app.js`; inputs, units, requests, results, loading/errors, responsive layout and accessibility | Andrew checks unit conversion, response handling, and stale-result behavior. |
+| Search and Filter | Shawn | Count/value/error controls, selection actions, reset behavior, and end-to-end filter acceptance checks | Andrew implements and verifies enforcement in the server; Shawn verifies every returned result honors the controls. |
+| Diagram rendering | Shawn | `public/diagram.js`; SVG layout, component labels, terminal connections, text alternatives | Andrew verifies that connectivity and component values match the circuit used for calculation. |
+| Technical documentation | Andrew | API, equations, limits, `docs/topology-coverage.md`, backend setup details | Shawn checks examples and follows the instructions. |
+| User-facing evidence | Shawn | User instructions, phone/laptop screenshots, `docs/demo-outline.md` | Andrew checks technical accuracy and contributes the server/statistics demonstration. |
+| Shared delivery | Both | Deployment verification, `TESTING.md`, `docs/codex-log.md`, final README review, demo recording | Each member records their own real evidence, reviews the other's feature, and writes/submits their own report. |
+
+File ownership is a coordination default, not an exclusive right to edit. Announce shared-file changes before starting; hand off edits rather than working on the same file simultaneously. Andrew coordinates `server.js` and dependency changes. Coordinate deployment configuration, README, AGENTS, and shared logs explicitly. Assign the deployment operator according to actual Vercel account access; do not infer account ownership from this split.
+
+### Phase-by-phase handoffs
+
+| Stage | Andrew's work | Shawn's work | Joint completion gate |
+| --- | --- | --- | --- |
+| Phases 0–2: foundation | Check local server/route behavior; explain the response path | Check browser request, visible states, and phone/laptop starter page | Verify the public page and greeting route together, record evidence, and confirm collaborator access. |
+| Before core implementation | Write the agreed request/response schema, error codes, circuit node shapes, units, and one worked response | Review the schema for form and SVG needs; identify any missing fields | Both agree on the contract before implementing dependent code. Keep examples labeled as fixtures until real server integration. |
+| Phases 3–4: core | Build bounded engine, coverage checks, validation, and calculation endpoint | Build target form, API client, basic result cards, and SVG renderer against the agreed fixtures | Replace development fixtures with real responses, independently check the circuits, and verify the deployed core before advanced features. |
+| Phase 5: advanced features | Lead Statistics and server enforcement of filters | Lead Search and Filter and presentation of agreed statistics | Both features work end to end on the deployed site and the evidence is recorded. |
+| Phase 6: refinement | Benchmark search, investigate API failures, verify precision and resource handling | Refine mobile layout, accessibility, diagram readability, and request-state handling | Cross-review calculations and diagram wiring; fix and retest material defects. |
+| Phases 7–8: acceptance/delivery | Execute API/math cases and explain backend/statistics in the video | Execute interface/filter/accessibility cases and explain frontend/filtering in the video | Finish all deployed evidence, share screenshots, record both speakers, and independently write and submit reports. |
+
+Parallel work happens within the current permitted stage. It does not bypass the deployed verification gates. If the engine or topology proof runs long, Shawn can help with independent fixtures and coverage verification after the interface skeleton is ready. If diagram rendering runs long, Andrew can help validate circuit-to-layout examples after the API is stable. Keep correctness and integration ahead of optional polish.
+
+### GitHub working agreement
+
+1. Start a small task from an up-to-date `main` in each collaborator's own checkout. Use a short-lived branch such as `andrew/calculation-engine` or `shawn/calculator-form`.
+2. Record the task's lead, files, acceptance criteria, and any dependency on the other person. Avoid bundling unrelated features into one branch.
+3. Commit and push coherent, checked work to that task branch throughout the task. Automatic pushes do not mean merging unfinished work into `main`.
+4. Open a pull request with the behavior change, relevant checks, and any pending deployed verification. Have the other member review before merging. Deployment evidence can be collected on an available preview or after merge; label which build was actually tested.
+5. Fetch and integrate current remote changes before pushing or merging. Resolve routine compatible changes without overwriting work; pause for a project decision if a conflict changes intended behavior. Never force push or use `git reset`.
+6. After merge, verify the resulting deployment as required by the phase, record its version/URL, and update the next task's starting point. Do not start the next gated stage on an unverified deployment.
+
+The immediate joint task is Phases 0–2: confirm access, run the starter, establish the public deployment once publishing is authorized, and verify its greeting request. Then agree on the concrete API/circuit contract before dividing core implementation. This planning update does not mark those tasks as executed.
 
 For every coherent milestone: run relevant checks, record actual evidence, commit only task files, fetch and inspect collaborator changes, integrate compatible work, push without force, and verify the resulting deployment when that phase requires it. Do not overwrite unrelated work. A deployment gate remains pending until observed even if the push succeeds.
 
