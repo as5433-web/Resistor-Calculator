@@ -119,6 +119,16 @@ and supplied a new-preview screenshot with all four separate parallel resistors,
 250 ohms and 0% error. This is recorded as D15-R1 on December 10; the original
 failure remains in the log. Mixed-fixture/phone regression checks and review
 remain pending.
+
+## Network recovery evidence — December 10, 2026
+
+Andrew supplied screenshots of Offline failure ("Failed to fetch", no cards)
+and recovery (calculate HTTP 200, three qualifying results announced and the
+best result card visible) on the fixed
+preview, in responsive 400-by-704 emulation. Recorded D17 and D18 as passes.
+The agent found the shared checkout on Shawn's layout branch with uncommitted
+interface edits, so it used an isolated temporary worktree of Andrew's existing
+branch to update only evidence documents. Shawn's branch/files were not changed.
 This is another real Codex-assisted defect/fix example, not an invented failure.
 
 Andrew subsequently confirmed both requested regressions with "check, also check
