@@ -696,3 +696,15 @@ through all returned circuits and verify each has its own equation. Check a
 single resistor, series and parallel result, and confirm wrapping/readability
 on phone and laptop. Peer review remains pending; prior preview evidence does
 not automatically verify this new presentation.
+
+## Helvetica and circuit-equations merge - December 11, 2026
+
+Merged circuit-equations build 56aea16 into the Helvetica layout branch based
+on b01b573. Equations remain beneath each circuit description, with grouping,
+component units and notation retained. Updated equation text to use the shared
+Helvetica/Arial font stack as well as the interface and SVG labels.
+
+Local combined suite: 34/34 PASS, including equation grouping/units and
+per-circuit navigation regressions. git diff --check PASS. Manual visual checks
+on the combined deployed build remain PENDING; earlier preview evidence applies
+to its recorded revisions.
