@@ -65,10 +65,11 @@ The user confirmed that the instructor approved the Statistics feature and that 
 
 ### Supported resistor values
 
-The user selected this fixed catalog for resistor calculations:
+The user selected this fixed catalog for resistor calculations, expanded to 16 values on December 10, 2026:
 
 | Display value | API/calculation value in ohms |
 | --- | --- |
+| 1 Ω | 1 |
 | 10 Ω | 10 |
 | 100 Ω | 100 |
 | 220 Ω | 220 |
@@ -80,7 +81,10 @@ The user selected this fixed catalog for resistor calculations:
 | 10 kΩ | 10000 |
 | 47 kΩ | 47000 |
 | 100 kΩ | 100000 |
+| 220 kΩ | 220000 |
+| 470 kΩ | 470000 |
 | 1 MΩ | 1000000 |
+| 2.2 MΩ | 2200000 |
 
 Use only these component values when generating resistor networks. Validate submitted component values against this catalog on the server. Enable the entire catalog by default; users may filter it to a subset. Assume unlimited quantities of each enabled value, allowing repeated use within a circuit. The target resistance may differ from catalog values, subject to the supported target range. Do not add custom component values without a user-requested scope change.
 

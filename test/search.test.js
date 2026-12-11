@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { searchCircuits, resistanceOf } = require('../lib/search');
 const { topologyTemplates } = require('../lib/circuits');
+const { RESISTOR_VALUES } = require('../lib/catalog');
 const { enumerateGraphs, valuedGraphs, identity, nodalResistance, weightedCircuitGraph } = require('./helpers/graphs');
 
 const base = { targetOhms: 1500, enabledValues: [1000], maxResistors: 4, maxErrorPercent: 0 };
@@ -104,7 +105,7 @@ test('zero tolerance handles floating roundoff without accepting meaningful erro
   assert.equal(searchCircuits({ ...base, targetOhms: 1000 / 1.050000001, maxResistors: 1, maxErrorPercent: 5 }).results.length, 0);
 });
 
-test('no match, deterministic ordering, full catalog limits and nodal result statistics', () => {
+test('no match, deterministic ordering, legacy catalog limits and nodal result statistics', () => {
   assert.equal(searchCircuits({ ...base, targetOhms: 123, maxResistors: 1 }).results.length, 0);
   const input = { ...base, enabledValues: catalog, maxErrorPercent: 5 };
   const first = searchCircuits(input);
@@ -202,4 +203,32 @@ test('687-ohm results retain the accurate match and simpler 470-plus-220 alterna
   assert.ok(result.results.slice(1).every((r) => r.resistorCount === 2));
   assert.equal(result.results[1].equivalentResistanceOhms, 687.5);
   assert.equal(result.results[2].equivalentResistanceOhms, 690);
+});
+
+test('new catalog values and attainable extremes evaluate exactly with count limits', () => {
+  for (const targetOhms of [1, 220000, 470000, 2200000]) {
+    const result = searchCircuits({ ...base, targetOhms, enabledValues: [targetOhms], maxResistors: 1 });
+    assert.equal(result.results.length, 1);
+    assert.equal(result.results[0].equivalentResistanceOhms, targetOhms);
+  }
+  for (const [targetOhms, value] of [[0.25, 1], [8800000, 2200000]]) {
+    const result = searchCircuits({ ...base, targetOhms, enabledValues: [value] }).results[0];
+    assert.equal(result.resistorCount, 4);
+    close(result.equivalentResistanceOhms, targetOhms);
+  }
+  assert.throws(() => searchCircuits({ ...base, enabledValues: [2] }), TypeError);
+});
+
+test('complete 16-value exact search fits the measured assignment budget', () => {
+  const result = searchCircuits({ ...base, targetOhms: 250, enabledValues: RESISTOR_VALUES });
+  assert.equal(result.candidates, 290328);
+  assert.equal(result.assignments, 2213424);
+  assert.equal(result.passes, 3);
+  assert.equal(result.results.length, 3);
+  result.results.forEach((r) => {
+    const graph = weightedCircuitGraph(r.circuit);
+    close(r.equivalentResistanceOhms, nodalResistance(graph.edges, graph.vertices));
+    close(r.equivalentResistanceOhms, 250);
+    assert.ok(r.resistorCount <= 4);
+  });
 });

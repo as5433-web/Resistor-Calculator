@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../server');
+const { RESISTOR_VALUES } = require('../lib/catalog');
 const valid = { targetOhms: 1500, enabledValues: [1000], maxResistors: 3, maxErrorPercent: 0 };
 
 async function withServer(app, action) {
@@ -110,5 +111,24 @@ test('API returns different resistor-value sets and fewer options for a restrict
     assert.ok(unpadded.body.results.some((r) => [...r.components].sort((a, b) => a - b).join(',') === '220,470'));
     assert.ok(unpadded.body.results.every((r) => r.resistorCount <= 3));
     assert.equal(unpadded.body.message, '3 qualifying circuits found.');
+  });
+});
+
+test('API accepts all added catalog values and the full 16-value selection', async () => {
+  await withServer(createApp(), async (url) => {
+    for (const targetOhms of [1, 220000, 470000, 2200000]) {
+      const response = await post(url, JSON.stringify({ ...valid, targetOhms, enabledValues: [targetOhms], maxResistors: 1 }));
+      assert.equal(response.status, 200);
+      assert.equal(response.body.results[0].equivalentResistanceOhms, targetOhms);
+      assert.equal(response.body.results[0].resistorCount, 1);
+    }
+    const full = await post(url, JSON.stringify({ ...valid, targetOhms: 1500, enabledValues: RESISTOR_VALUES, maxResistors: 4, maxErrorPercent: 5 }));
+    assert.equal(full.status, 200);
+    assert.equal(full.body.search.candidatesChecked, 290328);
+    assert.ok(full.body.results.every((r) => r.components.every((value) => RESISTOR_VALUES.includes(value))));
+    const tooMany = await post(url, JSON.stringify({ ...valid, enabledValues: [...RESISTOR_VALUES, 1] }));
+    assert.equal(tooMany.status, 400);
+    assert.equal(tooMany.body.error.code, 'INVALID_CATALOG');
+    assert.match(tooMany.body.error.message, /1–16/);
   });
 });

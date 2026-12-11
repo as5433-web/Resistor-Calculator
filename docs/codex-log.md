@@ -212,3 +212,17 @@ extra-part copies. The result now includes 690 ohms at 0.436681...% error using
 two parts, alongside the accurate three-part match and a simpler two-part
 parallel option. All 27 local tests pass; deployed retest is pending. Historical
 failures, prior policy evidence and pending peer review remain recorded.
+
+## Catalog expansion — December 10, 2026
+
+Andrew requested 1 ohm, 220 kohms, 470 kohms and 2.2 megohms. Added them to the
+browser and a shared server/engine catalog, updating counts, validation, test
+utility and documentation. All 31 local tests pass, including new-value exact
+API requests, all-16 default selection, four-component extremes and full-catalog
+resource checks. A local dry run of the updated console utility passed 14/14.
+
+Measurements showed a complete 16-value pass needs 737808 assignments and three
+passes can need 2213424. Raised the work cap to 2.5 million. Loaded local timing
+reached approximately 924 ms, so the shared time ceiling is now two seconds.
+The four-resistor cap and target bounds are unchanged. Deployed visual/timing
+verification and peer review remain pending; earlier catalog evidence is retained.

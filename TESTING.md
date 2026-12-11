@@ -592,3 +592,47 @@ S01 visual/deployed retest is PENDING on the latest preview: inspect the three
 687-ohm results above, verify count/error/diagrams, and ensure the previous
 10/100-ohm padded four-part variants are absent. Peer review remains pending.
 
+## Approved catalog expansion — December 10, 2026
+
+Branch: `andrew/expand-resistor-catalog`, isolated from the shared layout checkout
+and based on the latest simple-alternatives implementation. Andrew requested
+1 ohm, 220 kohms, 470 kohms and 2.2 megohms. The catalog now has 16 values, all
+enabled by default. API values are 1, 220000, 470000 and 2200000 ohms.
+
+`lib/catalog.js` is the shared server/engine source. The browser list, initial
+selection count, validation message, benchmark and console utility were updated.
+Checkbox defaultChecked is set so native Reset defaults restores the enabled
+catalog rather than clearing dynamically created checkboxes.
+No custom component entry or five-resistor scope is introduced. Target limits,
+default 5% error allowance and four-resistor cap remain unchanged. Previously
+recorded 12-value tests and timings describe the earlier catalog, not this build.
+
+| ID | Local check | Expected | Actual |
+| --- | --- | --- | --- |
+| C16-01 | Inspect actual browser-generated checkboxes and labels | Sixteen enabled values; 1 ohm / 220 kohm / 470 kohm / 2.2 megohm labels; correct Select all / Clear all counts | PASS in the actual-handler DOM fixture: 16 of 16, then 0 of 16, then 16 of 16 |
+| C16-02 | API request with each new value as sole enabled value, same target, maximum 1, error 0% | 200 with exact single-resistor result | PASS for 1, 220000, 470000 and 2200000 |
+| C16-03 | Full 16-value request; oversized selection of 17 entries | Full approved selection accepted; selection above 16 rejected consistently | PASS: full request 200, excess request 400 INVALID_CATALOG and readable 1–16 message |
+| C16-04 | Four 1-ohm parallel / four 2.2-megohm series fixtures | 0.25 ohms / 8800000 ohms; count 4 | PASS |
+| C16-05 | Complete full-catalog exact 250-ohm search | Complete all three passes within bounded search and valid nodal statistics | PASS: 290328 unique graphs, 2213424 assignments, three passes, qualifying results |
+
+All 31 local search/API/SVG/navigation/catalog tests pass. The updated 14-request
+browser utility also passed in a local ephemeral-server dry run. Existing
+12-value fixtures remain as supported-subset regressions; no prior result is
+reclassified as a 16-value deployed pass.
+
+Expanded-catalog probes: 737808 assignments per full pass, 290328 unique graphs.
+Three full passes require 2213424 assignments, exceeding the old one-million
+cap. The new cap is 2500000, with a 2000 ms shared time limit. Direct local probes
+took roughly 229–783 ms; a subsequent loaded run measured 302–924 ms, including
+the three-full-pass 250-ohm exact case. The time ceiling was raised to provide
+headroom beyond the loaded sample, while keeping explicit work/time limits.
+Runtime: bundled Node 24.22.3, existing dependencies via NODE_PATH. These checks
+do not establish a fresh npm install, deployed speed or browser visual layout.
+
+Catalog visual/deployed retest: PENDING. On the new preview confirm 16 of 16
+values selected and the four new labels. Calculate each new target with just
+its matching value enabled, maximum 1, error 0%; expect the exact one-resistor
+result. Recheck the 687-ohm useful alternatives with all 16 enabled, phone/laptop
+readability, and full-catalog response timing. Peer review and production release
+remain pending.
+

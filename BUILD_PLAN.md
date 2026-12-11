@@ -49,7 +49,7 @@ Every control needs a programmatic label, visible keyboard focus, and useful val
 
 ## 3. Scope boundaries
 
-The committed product uses plain HTML/CSS/JavaScript, Node.js, and Express. It supports exactly the approved catalog: 10, 100, 220, 330, 470, 1,000, 2,200, 4,700, 10,000, 47,000, 100,000, and 1,000,000 ohms.
+The committed product uses plain HTML/CSS/JavaScript, Node.js, and Express. The user expanded the approved catalog on December 10 to: 1, 10, 100, 220, 330, 470, 1,000, 2,200, 4,700, 10,000, 47,000, 100,000, 220,000, 470,000, 1,000,000, and 2,200,000 ohms. All 16 values are enabled by default.
 
 No accounts, database, file uploads, custom resistor values, paid services, or external calculation API are needed. Do not increase the four-resistor cap without an agreed scope change and performance verification.
 
@@ -105,14 +105,14 @@ The starter `/api/hello` route can remain through initial deployment verificatio
 | Item | Initial implementation choice |
 | --- | --- |
 | Target resistance | 0.1–10,000,000 ohms inclusive; positive finite JSON number |
-| Enabled values | 1–12 distinct values from the fixed catalog; reject duplicates and noncatalog entries |
+| Enabled values | 1–16 distinct values from the fixed catalog; reject duplicates and noncatalog entries |
 | Resistor maximum | Integer 1–4; default UI value 4 |
 | Error allowance | Finite number 0–25% inclusive; default UI value 5% |
 | Request body | Explicit 4 KiB JSON limit |
 | Results | At most 3 |
-| Search budget | Provisional ceiling of 1,000,000 candidate evaluations and 1 second of search time per request; confirm against measured complete-search requirements before release |
+| Search budget | Expanded-catalog limit: 2,500,000 attempted assignments and 2 seconds across all passes; full 16-value searches need at most 2,213,424 assignments; confirm deployed timings before release |
 
-The broad target range deliberately allows valid targets with no available solution. With the full catalog and four resistors, 2.5 ohms and 4 megohms are the attainable extreme values. Targets outside those extremes still require correct error-based qualification; do not reject them merely because an exact match is impossible.
+The broad target range deliberately allows valid targets with no available solution. With the expanded catalog and four resistors, 0.25 ohms and 8.8 megohms are the attainable extremes. Targets outside those extremes still require correct error-based qualification; do not reject them merely because an exact match is impossible. The supported target range remains 0.1–10,000,000 ohms.
 
 Measure candidate counts and runtime before treating the provisional budget as final. Account for simultaneous requests and cold starts. If complete supported searches cannot finish reliably, optimize enumeration or use bounded precomputation; do not silently narrow topology coverage or component choices. Update documented implementation limits when evidence warrants it without changing the confirmed product scope.
 

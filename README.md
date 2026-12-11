@@ -23,7 +23,13 @@ npm start
 
 Open http://localhost:3000 to use the calculator. Set `PORT` to use a different local port.
 
-`POST /api/calculate` accepts `targetOhms`, `enabledValues`, `maxResistors`, and `maxErrorPercent`. It validates the request and returns the most accurate qualifying circuit, then up to two simpler alternatives ranked by fewest resistors and error. Options use different sets of resistor values; order and quantities alone do not create a new option. Fewer useful alternatives means fewer results. Repeated use of each enabled value within a circuit is still allowed. Results include structured series/parallel connections, equivalent resistance, resistor count, and percentage error. All search passes share a limit of 1,000,000 attempted assignments and 1 second; an incomplete search returns 503 instead of an empty result. See [topology coverage and limits](docs/topology-coverage.md).
+`POST /api/calculate` accepts `targetOhms`, `enabledValues`, `maxResistors`, and `maxErrorPercent`. It validates the request and returns the most accurate qualifying circuit, then up to two alternatives favoring fewest resistors and error. Options use different sets of resistor values; order and quantities alone do not create a new option. Fewer useful alternatives means fewer results. Repeated use of each enabled value within a circuit is still allowed. Results include structured series/parallel connections, equivalent resistance, resistor count, and percentage error. All search passes share a limit of 2,500,000 attempted assignments and 2 seconds; an incomplete search returns 503 instead of an empty result. See [topology coverage and limits](docs/topology-coverage.md).
+
+The catalog now has 16 approved values, including **1 Ω, 220 kΩ, 470 kΩ, and
+2.2 MΩ**, added December 10. All are enabled by default. The four-resistor cap,
+5% default error allowance, and 0.1 Ω–10 MΩ target range remain unchanged. Server
+catalog definitions are in `lib/catalog.js`; the browser's displayed values are
+checked against the approved list by the UI tests.
 
 Run `npm test` for local calculation, independent graph coverage/nodal analysis,
 API checks, and SVG symbol/connectivity regression checks. Run `npm run benchmark` for a small local full-catalog benchmark.
