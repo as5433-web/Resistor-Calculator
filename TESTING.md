@@ -541,3 +541,54 @@ open the latest branch preview and repeat the 687-ohm case; expect just one
 schematic, count 3, with no active navigation to padded alternatives. Review and
 production acceptance remain pending.
 
+## Simple valid alternatives — December 10, 2026
+
+Andrew observed that 470 + 220 = 690 ohms was missing for target 687 ohms despite
+being within the selected 25% allowance and four-resistor maximum. Error is
+100 * 3 / 687 = 0.4366812227...%. The screenshot shows only the more accurate
+three-resistor best match. This confirms the previous one-result behavior while
+revealing an overly restrictive selection rule; it is not an invalid circuit.
+
+| ID | Item | Steps | Expected | Actual |
+| --- | --- | --- | --- | --- |
+| S01 | Useful two-resistor alternative | Target 687 ohms, full catalog, maximum 4, error 25%. | Preserve the best match and include useful simpler circuits such as 470+220 in series, while excluding padded worse extensions. | FAIL on supplied preview: the three-closest-only shortlist/no-refill policy removed padding but never considered the valid two-part series alternative. |
+
+Corrected policy: first globally best accuracy (then count/ID); remaining slots
+favor fewest components, then accuracy/ID. Search all eligible candidates for
+each alternative; keep distinct value sets and exclude worse extensions of an
+already selected circuit. This supersedes the earlier blanket no-refill rule.
+It neither relaxes filters nor requires three results when no useful options
+exist. Actual local result for the reported case:
+
+| Position | Network | Ohms | Error | Count |
+| --- | --- | --- | --- | --- |
+| Best | 1000, 2200 and 1000000 in parallel | 687.0276684779215 | 0.004027434923064337% | 3 |
+| Alternative | 1000 and 2200 in parallel | 687.5 | 0.07278020378457059% | 2 |
+| Alternative | 220 and 470 in series | 690 | 0.4366812227074236% | 2 |
+
+The new regression initially failed (one result instead of three). All 27 local
+engine/API/SVG/navigation tests now pass. Independent exhaustive graph/nodal
+oracles check the new accuracy-first/count-first choice order. Tests retain
+repeated-value/graph coverage, exact-boundary behavior, different value sets,
+one-result restricted catalogs, removal of padded extensions, and a resource
+budget shared across passes. Full unique-graph coverage remains 94486 in the
+first pass for the full catalog; the reported example uses three passes and
+235908 total assignments. All passes share the one-second/million-assignment
+limits; no interrupted search is returned as complete.
+
+Local benchmark: approximately 9.7–28.9 ms for five full-catalog cases, including
+no-match extremes and an exact 250-ohm query that required the worst-case three
+full passes (705924 assignments). Alternative passes stop at the lowest feasible
+resistor count after checking all templates of that count. No unbounded cache
+or full candidate list is retained. Runtime remains bundled Node 24.22.3 with
+existing dependencies; no deployed timing or fresh npm install is claimed.
+
+The browser check utility now expects three full-catalog 1500-ohm options,
+94486 unique graphs, total assignments within 235308–1000000 and three search
+passes. Earlier deployed utility runs describe their earlier selection rules.
+The updated utility was dry-run against an ephemeral local server; all 14
+checks passed. This does not substitute for its next deployed run.
+S01 visual/deployed retest is PENDING on the latest preview: inspect the three
+687-ohm results above, verify count/error/diagrams, and ensure the previous
+10/100-ohm padded four-part variants are absent. Peer review remains pending.
+

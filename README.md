@@ -23,7 +23,7 @@ npm start
 
 Open http://localhost:3000 to use the calculator. Set `PORT` to use a different local port.
 
-`POST /api/calculate` accepts `targetOhms`, `enabledValues`, `maxResistors`, and `maxErrorPercent`. It validates the request and returns up to three qualifying circuits using different sets of resistor values, with structured series/parallel connections, equivalent resistance, resistor count, and percentage error. For each value set it keeps the best-ranked circuit; order and quantities alone do not create an alternative. Fewer than three qualifying sets means fewer results. Repeated use of each enabled value within a circuit is still allowed. The search is limited to 1,000,000 attempted value assignments and 1 second, checked during generation; an incomplete search returns 503 instead of an empty result. See [topology coverage and limits](docs/topology-coverage.md).
+`POST /api/calculate` accepts `targetOhms`, `enabledValues`, `maxResistors`, and `maxErrorPercent`. It validates the request and returns the most accurate qualifying circuit, then up to two simpler alternatives ranked by fewest resistors and error. Options use different sets of resistor values; order and quantities alone do not create a new option. Fewer useful alternatives means fewer results. Repeated use of each enabled value within a circuit is still allowed. Results include structured series/parallel connections, equivalent resistance, resistor count, and percentage error. All search passes share a limit of 1,000,000 attempted assignments and 1 second; an incomplete search returns 503 instead of an empty result. See [topology coverage and limits](docs/topology-coverage.md).
 
 Run `npm test` for local calculation, independent graph coverage/nodal analysis,
 API checks, and SVG symbol/connectivity regression checks. Run `npm run benchmark` for a small local full-catalog benchmark.
@@ -38,10 +38,11 @@ directly. This follows [Vercel's Express entry-point guidance](https://vercel.co
 
 `GET /api/hello` remains available as the initial server-route example.
 
-The three-option shortlist is also trimmed for usefulness: if an option contains
-all the parts of another shortlisted circuit, adds more resistors, and is no
-more accurate, it is hidden. Those slots are not refilled just to show three
-schematics. Additional components that improve accuracy remain eligible.
+An alternative is excluded if it contains all the parts of an already selected
+circuit, adds more resistors, and is no more accurate. The search continues to
+find useful options, including simpler circuits with slightly more error within
+your allowance. For example, a 687-ohm request can show the closest three-part
+network and a two-part 470 + 220 = 690-ohm series alternative (about 0.437% error).
 
 ## Deployment
 

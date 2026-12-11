@@ -23,8 +23,9 @@ values in a circuit is unlimited. UI defaults remain all values, four resistors,
 and 5%; callers must still supply them explicitly.
 
 HTTP 200 contains `results` (0–3), a readable `message`, and `search` metadata:
-`candidatesChecked` (unique valued graphs), `assignmentsChecked` (including
-symmetry duplicates), and `durationMs` (server search time, not network latency).
+`candidatesChecked` (unique valued graphs in the complete first pass),
+`assignmentsChecked` (all passes including symmetry duplicates), `searchPasses`
+(1–3), and `durationMs` (whole server search time, not network latency).
 No match is an empty result array after a completed search.
 
 Every result has:
@@ -40,17 +41,16 @@ Every result has:
 - `components`: one ohm value per resistor, including repeated values; group
   quantities for a component list if desired.
 
-Compare circuits by unrounded absolute percentage error, then fewer resistors,
-then opaque identifier. Return the best qualifying circuit for each distinct
-set of resistor values, then the best three representatives. Ignore order and
-quantities when comparing value sets: [1000] and [1000,1000] belong to one set;
-[1000,10000] belongs to another. A restricted selection can therefore return
-one result even if many topologies qualify. After choosing the top three value-set
-representatives, remove an option if it contains every component/quantity of
-another shortlisted option, uses more resistors, and has equal or worse unrounded
-error. Do not refill removed slots with lower-ranked alternatives. This compares
-component count and accuracy, not actual component prices. Improved accuracy or
-a genuinely different parts combination can justify an alternative. Graph canonical IDs still identify
+The first result minimizes unrounded error, then count, then canonical ID.
+Each subsequent option minimizes resistor count, then error, then ID, across
+the remaining qualifying search space. Skip a candidate if its distinct value
+set matches a selected option, or if it contains every part/quantity of a selected
+option, has more components, and is no more accurate. Ignore order and quantities
+only for the value-set comparison; multiset extension checks respect quantities.
+For example, [1000] and [1000,1000] share one value set; [1000,10000] is different.
+At most three results are returned, with fewer when no further useful options
+exist. The search does not stop at three accuracy-only candidates. This compares
+component count and accuracy, not purchase prices. Graph canonical IDs still identify
 the actual circuit; no API field is removed or added for this selection policy.
 Equivalent resistance alone does not define uniqueness. Real resistor
 manufacturing tolerance and power ratings are outside these statistics. See

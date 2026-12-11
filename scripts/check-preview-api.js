@@ -6,7 +6,7 @@
   const cases = [
     { name: 'Single exact', payload: valid, status: 200, matches: (body) => body.results?.length === 1 && body.results[0].equivalentResistanceOhms === 1000 && body.results[0].resistorCount === 1 && body.results[0].errorPercent === 0 },
     { name: 'Mixed maximum three', payload: { ...valid, targetOhms: 1500, maxResistors: 3 }, status: 200, matches: (body) => body.results?.length === 1 && body.results[0].equivalentResistanceOhms === 1500 && body.results[0].resistorCount === 3 && body.results[0].errorPercent === 0 },
-    { name: 'Full catalog timing', payload: { ...valid, targetOhms: 1500, enabledValues: allValues, maxResistors: 4, maxErrorPercent: 5 }, status: 200, matches: (body) => body.results?.length === 2 && body.results[0].equivalentResistanceOhms === 1500 && body.search?.assignmentsChecked === 235308 },
+    { name: 'Full catalog timing', payload: { ...valid, targetOhms: 1500, enabledValues: allValues, maxResistors: 4, maxErrorPercent: 5 }, status: 200, matches: (body) => body.results?.length === 3 && body.results[0].equivalentResistanceOhms === 1500 && body.search?.candidatesChecked === 94486 && body.search.assignmentsChecked >= 235308 && body.search.assignmentsChecked <= 1000000 && body.search.searchPasses === 3 },
     { name: 'No solution', payload: { ...valid, targetOhms: 123 }, status: 200, matches: (body) => Array.isArray(body.results) && body.results.length === 0 },
     { name: 'Negative target', payload: { ...valid, targetOhms: -1 }, status: 400, code: 'INVALID_TARGET' },
     { name: 'Count above cap', payload: { ...valid, maxResistors: 5 }, status: 400, code: 'INVALID_RESISTOR_LIMIT' },

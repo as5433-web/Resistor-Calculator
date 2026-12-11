@@ -199,3 +199,16 @@ they improve accuracy. Updated independent result-selection oracles and the
 browser API utility for the new result counts. All 26 local tests pass; the
 deployed retest is pending. Original evidence and prior selection-rule history
 are retained.
+
+## Missing simple alternative — December 10, 2026
+
+Andrew asked why a valid 470+220-ohm series network was missing from a 687-ohm
+search. The previous fix pruned a three-candidate accuracy shortlist without
+looking further; it therefore missed useful low-component options. A regression
+reproduced one result instead of the requested meaningful alternatives. Replaced
+that policy with best accuracy first, then count-first searches over remaining
+eligible candidates, retaining different value sets and suppressing worse
+extra-part copies. The result now includes 690 ohms at 0.436681...% error using
+two parts, alongside the accurate three-part match and a simpler two-part
+parallel option. All 27 local tests pass; deployed retest is pending. Historical
+failures, prior policy evidence and pending peer review remain recorded.

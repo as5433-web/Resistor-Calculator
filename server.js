@@ -48,7 +48,7 @@ function createApp({ search = searchCircuits } = {}) {
       return res.json({
         results: outcome.results,
         message: outcome.results.length ? `${outcome.results.length} qualifying circuit${outcome.results.length === 1 ? '' : 's'} found.` : 'No circuits matched these limits. Try enabling more values or adjusting the limits.',
-        search: { candidatesChecked: outcome.candidates, assignmentsChecked: outcome.assignments, durationMs: outcome.durationMs }
+        search: { candidatesChecked: outcome.candidates, assignmentsChecked: outcome.assignments, searchPasses: outcome.passes, durationMs: outcome.durationMs }
       });
     } catch (error) {
       if (error.code === 'SEARCH_LIMIT') return sendError(res, 503, 'SEARCH_LIMIT', error.message);
