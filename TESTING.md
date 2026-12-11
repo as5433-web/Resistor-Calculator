@@ -396,3 +396,19 @@ changes; git diff --check PASS. Normal-zoom laptop fitting, sticky controls,
 complete four-branch diagram visibility, top navigation and phone visual checks
 on the new preview remain PENDING. No connected browser was available for the
 agent's visual checks; the supplied screenshots show the earlier revision.
+
+## Handwritten background update - December 10, 2026
+
+User supplied three original circuit-note photos (IMG_4015/4016/4017) and
+requested them as the site background with a dark gray wash. Copies are served
+from public/images as circuit-notes-1/2/3.jpeg. A decorative, fixed three-column
+background displays the photos with a 76% charcoal overlay; phones use the first
+photo. Panels remain opaque, with light header/footer text and an opaque action
+bar for contrast. These handwritten calculations are decorative user artwork,
+not new application requirements or validated calculation examples.
+
+Local verification: all 18 existing tests PASS; each of the three image URLs
+returns HTTP 200, image/jpeg, and valid JPEG signature bytes from the Express
+server. git diff --check PASS. Desktop/phone appearance, overlay strength and
+readability on the updated deployment remain PENDING; no browser visual pass
+is claimed.
