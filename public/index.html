@@ -23,7 +23,6 @@
       <form id="calculator-form" novalidate>
         <section class="panel target-panel" aria-labelledby="target-heading">
           <div class="section-heading">
-            <span class="step">01</span>
             <div><h2 id="target-heading">Set your target</h2><p>Choose a resistance and the limits for each suggested circuit.</p></div>
           </div>
           <div class="field-grid">
@@ -52,7 +51,6 @@
 
         <section class="panel catalog-panel" aria-labelledby="catalog-heading">
           <div class="section-heading">
-            <span class="step">02</span>
             <div><h2 id="catalog-heading">Choose available values</h2><p>Enabled values can be reused as often as needed in one circuit.</p></div>
           </div>
           <div class="catalog-toolbar"><p id="selection-count" aria-live="polite">12 of 12 values selected</p><div class="toolbar-actions"><button type="button" class="text-button" id="select-all">Select all</button><button type="button" class="text-button" id="clear-all">Clear all</button></div></div>
@@ -63,7 +61,7 @@
         <div class="form-actions"><button type="reset" class="secondary-button">Reset defaults</button><button type="submit" class="primary-button" id="calculate-button">Find circuits <span aria-hidden="true">→</span></button></div>
       </form>
       <section class="results panel" aria-labelledby="results-heading">
-        <div class="section-heading"><span class="step">03</span><div><h2 id="results-heading">Your results</h2><p id="result-message" role="status" aria-live="polite">Set your limits, then find circuits.</p></div></div>
+        <div class="section-heading"><div><h2 id="results-heading">Your results</h2><p id="result-message" role="status" aria-live="polite">Set your limits, then find circuits.</p></div></div>
         <nav class="circuit-navigation" id="circuit-navigation" aria-label="Circuit schematics" hidden>
           <p id="circuit-position" role="status" aria-live="polite" aria-atomic="true"></p>
           <div class="navigation-actions">
