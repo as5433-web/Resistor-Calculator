@@ -788,3 +788,15 @@ media types. The focused regression failed before the fix and passed afterward.
 All 35 local automated checks passed after the fix. No test expectations were
 relaxed. Production retest of the correction and the full 14-check suite remains
 PENDING until peer review, merge and deployment of the fix.
+
+## Shawn-reported filter follow-up — December 17, 2026
+
+After receiving the specific scenarios below, Shawn reported that the checks
+went smoothly and matched expectations on the public site. These are user-
+reported results; no screenshots, Network captures, or deployed build ID were
+provided. The public URL was `https://resistor-calculator-nu.vercel.app/`.
+
+| ID | Item | Steps | Expected | Actual / evidence |
+| --- | --- | --- | --- | --- |
+| SH01 | Maximum-count filter | With only 1 kΩ enabled, target 2,000 Ω and 0% error, calculate with max 2, then max 1. | Max 2 returns a two-resistor series circuit; max 1 returns no match. | USER-REPORTED PASS: Shawn said both outcomes matched expectations. Exact displayed card details and build ID were not supplied. |
+| SH02 | Error-tolerance filter | With only 1 kΩ enabled, target 1,050 Ω and max 1, calculate at 5%, then at 4%. | The 5% allowance admits the 1 kΩ result (about 4.762% error); 4% returns no match. | USER-REPORTED PASS: Shawn said both outcomes matched expectations. Exact displayed card details and build ID were not supplied. |
