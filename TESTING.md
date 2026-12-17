@@ -821,3 +821,16 @@ These manual observations do not replace the pending deployed API suite, phone
 and laptop layout checks, topology coverage, or request/response evidence in
 DevTools. The page served the 16-value interface during this visit; the exact
 deployed source revision remains unverified.
+
+## Shawn-reported phone and laptop checks - December 17, 2026
+
+Shawn reported that the phone and laptop checks described in the prior
+conversation passed on the public site, https://resistor-calculator-nu.vercel.app/.
+This is a user-reported outcome, not an agent-observed test. Device models,
+screen sizes, screenshots, exact steps performed and deployed build revision
+were not provided.
+
+| ID | Item | Steps | Expected | Actual / evidence |
+| --- | --- | --- | --- | --- |
+| SH08 | Phone layout and basic flow | On a phone, open the public site; inspect readability and controls; calculate, change filters and calculate again; try invalid input. | Responsive readable page; usable controls; results follow filters; clear invalid-input message. | USER-REPORTED PASS: Shawn reported the phone checks passed. No screenshots, device details or per-step outcomes supplied. |
+| SH09 | Laptop layout and basic flow | On a laptop, open the public site; inspect at wide and narrow window sizes; calculate, change filters and calculate again; try invalid input. | Responsive readable page; usable controls; results follow filters; clear invalid-input message. | USER-REPORTED PASS: Shawn reported the laptop checks passed. No screenshots, window sizes or per-step outcomes supplied. |
