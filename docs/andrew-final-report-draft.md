@@ -12,8 +12,8 @@ Group member: Shawn Leyson
 Draft prepared December 17, 2026
 
 > Working draft for Andrew to revise in his own words before submission.
-> Andrew confirmed the contribution areas below. Actual phone and laptop
-> screenshots must be inserted in the marked locations.
+> Andrew confirmed the contribution areas below. Laptop and phone-size
+> schematic screenshots are included, with their capture details recorded.
 
 ## Application and intended users
 
@@ -28,13 +28,13 @@ and signal and systems engineers may also find the calculator useful. The goal
 is to make a suggested circuit understandable: each result includes its wiring,
 component values, equivalent resistance, percentage error, component count, and
 a compact equation. These are nominal mathematical calculations; the application
-does not evaluate resistor power ratings or manufacturing tolerance.
+does not evaluate resistor power ratings or manufacturing tolerances.
 
 The current application supports a fixed catalog of 16 resistor values, from
-1 Ω through 2.2 MΩ. Users can select a target from 0.2 Ω through 10 MΩ, a maximum
-of one through four resistors per circuit, and an error allowance from 0% to 25%.
+1 Ω through 2.2 MΩ. Users can select a target from 0.2 Ω through 10 MΩ, set a maximum
+of one to four resistors per circuit, and choose an error allowance from 0% to 25%.
 The initial settings enable every catalog value, allow four resistors, and use
-5% error. Each enabled value may be reused without quantity restrictions.
+a maximum error of 5%. Each enabled value may be reused without quantity restrictions.
 
 ## Software and application structure
 
@@ -59,7 +59,7 @@ pattern ([Vercel documentation](https://vercel.com/docs/frameworks/backend/expre
 The calculator does not require accounts, a database, or an external calculation
 API. `.env` and `node_modules/` are excluded from version control.
 
-## One browser to server and back request
+## Browser request and server response
 
 A recorded production request in the demo provides a concrete example. At about
 1:25, the browser's Network panel shows a JSON payload with `targetOhms: 654`,
@@ -69,10 +69,10 @@ address bar. These observations are indexed in [the demo review](demo-review.md)
 
 The request begins when the user submits the form in `public/index.html`.
 The submit handler in `public/app.js` prevents a normal page submission,
-converts the entered target/unit to ohms, reads the selected catalog values
+converts the entered target to ohms using the selected unit, reads the selected catalog values
 and limits, clears earlier results, and displays a loading message. It then
-sends a JSON `POST` to `/api/calculate` using `fetch`. JSON request construction,
-response parsing, and checking HTTP success follow the browser Fetch API
+sends a JSON `POST` to `/api/calculate` using `fetch`. It uses the browser's
+Fetch API to send the JSON request, parse the response, and check the HTTP status
 ([MDN documentation](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)).
 
 In `server.js`, the route checks the content type and parses JSON with an
@@ -92,7 +92,7 @@ component data. The browser ignores outdated responses when inputs change.
 
 A separate recorded API fixture makes the arithmetic easy to verify:
 `targetOhms: 1500`, `enabledValues: [1000]`, `maxResistors: 3`, and
-`maxErrorPercent: 0`. Production returned a 1 kΩ resistor in series with two
+`maxErrorPercent: 0`. The production server returned a 1 kΩ resistor in series with two
 parallel 1 kΩ resistors. The parallel pair is 500 Ω, so the total is 1,500 Ω,
 with three components and 0% error. This exact response is preserved in
 [the production evidence](final-readiness-http-20261217.json).
@@ -101,10 +101,10 @@ with three components and 0% error. This exact response is preserved in
 
 ### Statistics
 
-Statistics displays equivalent resistance, absolute percentage error, and
-resistor count for each circuit. Series resistance is the sum of its components.
+The Statistics feature displays equivalent resistance, absolute percentage error, and
+resistor count for each circuit. Series resistance is the sum of the component resistances.
 For parallel branches, the reciprocal of the equivalent resistance is the sum
-of the reciprocal branch resistances. Mixed circuits apply those operations
+of the reciprocals of the branch resistances. Mixed circuits apply those operations
 to their nested groups. Percentage error is calculated as
 `100 × abs(actual − target) / target`.
 
@@ -124,13 +124,13 @@ enforces the filters, including when a caller bypasses the page and sends JSON
 directly.
 
 The first result is the most accurate qualifying circuit, with ties resolved by
-fewer components and canonical identifier. Alternatives favor fewer components,
-then lower error and identifier. Each result uses a different set of resistor
+fewer components and then the canonical identifier. Alternatives favor fewer components,
+then lower error and the canonical identifier. Each result uses a different set of resistor
 values; reordered copies do not fill extra slots. A worse circuit that simply
 adds parts to an already selected circuit is excluded. If fewer useful options
 qualify, the application returns fewer than three.
 
-## Testing failures and fixes
+## Testing and bug fixes
 
 The project records tests in [TESTING.md](../TESTING.md), separating local
 automated checks, direct deployed HTTP checks, and manual browser observations.
@@ -172,8 +172,8 @@ headers. The route was changed to check the declared Content-Type directly,
 then let input validation reject the empty body. The regression and all 35
 local tests passed, followed by the complete 14/14 production rerun.
 
-Another failure was visual: a four-parallel-resistor result reported the correct
-250 Ω but overlapping symbols made the schematic incomplete. The diagram
+Another failure was visual: a result using four resistors in parallel reported the correct
+250 Ω, but overlapping symbols made the schematic incomplete. The diagram
 layout was corrected and retested on a new preview. TESTING.md retains the
 original D15 failure and D15-R1 passing screenshot evidence. This showed why
 correct arithmetic alone was not enough to accept the application.
@@ -183,7 +183,7 @@ correct arithmetic alone was not enough to accept the application.
 Codex assisted with implementation, verification, and documentation. Its output
 needed to be checked against the assignment, actual source code, independent
 calculations, and deployed behavior. The following are real prompts preserved
-in [the Codex log](codex-log.md); they are project evidence rather than a claim
+in [the Codex log](codex-log.md), with their original wording preserved. They are project evidence rather than a claim
 that every action was performed manually by one member.
 
 | Recorded prompt | Useful outcome |
@@ -222,25 +222,25 @@ I also directed corrections by testing the deployed calculator and comparing
 its results with useful real circuits. I identified repeated alternatives that
 only reordered the same resistor values, and alternatives that added components
 without improving accuracy. When the revised selection omitted the valid
-470 Ω + 220 Ω option for a 687 Ω target, I pointed out the missing simpler
+470 Ω + 220 Ω option for a 687 Ω target, I pointed out the missing, simpler
 solution. Those observations guided the accuracy-first best match and simpler,
 distinct alternatives used in the final selection policy.
 
-I requested the additional 1 Ω, 220 kΩ, 470 kΩ and 2.2 MΩ catalog values and the
+I requested the additional 1 Ω, 220 kΩ, 470 kΩ, and 2.2 MΩ catalog values and the
 compact series/parallel equations beneath the schematics. I also reported
-schematic defects, including the incomplete four-parallel-resistor drawing and
+schematic defects, including the incomplete drawing of four parallel resistors and
 the misplaced junction marker, for correction and retesting. These were
-acceptance and technical-review contributions; Shawn remained responsible for
+contributions to acceptance testing and technical review; Shawn remained responsible for
 the interface and diagram work under our agreed split.
 
-My manual production checks included exact series, parallel and mixed circuits,
+My manual production checks included exact series, parallel, and mixed circuits,
 their displayed statistics and equations, and the no-match result when the
 component limit excluded the mixed solution. I supplied screenshots and traced
 a successful request through the Network panel's payload and response. I
-coordinated deployment and the reviewed integration into main after a manual
+coordinated deployment and the reviewed integration into `main` after a manual
 production promotion was replaced by an older main-branch build. Codex executed
 the automated API checks, reproduced the empty-body failure, implemented its
-correction and reran the suite; those automated results are recorded separately
+correction, and reran the suite; those automated results are recorded separately
 from the browser checks I performed.
 
 For the group demo, I covered the introduction, intended users, software, and
@@ -252,13 +252,13 @@ describe the work I can explain.
 ## Phone and laptop evidence
 
 The PDF includes new production screenshots captured on December 17, 2026
-using a hidden automated Edge browser. These are separate from Andrew's manual
-screenshots and Shawn's reported phone/laptop passes. Both captures used a
-1,500 Ω target, only 1 kΩ enabled, maximum three resistors and 0% error; both
+using an automated Edge browser running in the background. These are separate from my manual
+screenshots and Shawn's reported phone and laptop checks. Both captures used a
+1,500 Ω target, only 1 kΩ enabled, a maximum of three resistors, and 0% error; both
 received HTTP 200 and the expected exact mixed circuit.
 
 **Figure 1 — Laptop mixed circuit at 1440×1100:** the controls, schematic,
-1,500 Ω result, count 3, 0% error and equation `1k + (1k//1k)` are visible.
+1,500 Ω result, count 3, 0% error, and equation `1k + (1k//1k)` are visible.
 
 ![Laptop production mixed-circuit result](report-images/laptop-mixed-circuit.png)
 
@@ -271,8 +271,8 @@ emulation screenshots, not physical-phone photographs.
 ![Phone-size result at right scroll position](report-images/phone-mixed-circuit-right.png)
 
 The saved request/response records beside these images contain the actual
-payload and returned circuit/statistics. The PDF includes a compact table of
-those values. Andrew's previously supplied DevTools captures remain additional
+payload, returned circuit, and statistics. The PDF includes a compact table of
+those values. My previously supplied DevTools captures remain additional
 manual evidence in the conversation.
 
 ## Limitations and future work
@@ -292,7 +292,7 @@ types, but those would require new validation and, for capacitors and inductors,
 their own combination equations. Additional scope should follow the verified
 resistor application rather than weaken its bounded search or correctness.
 
-The remaining evidence limitations include clean-install/start verification and
+The remaining evidence limitations include verification of a clean installation and startup, as well as
 manual acceptance cases not marked complete in the test register. Automated
 checks and browser emulation supplement recorded manual observations; they do
 not establish physical-device testing.

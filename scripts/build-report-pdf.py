@@ -147,10 +147,10 @@ def markdown(text):
 
 def figure_section():
     result = [PageBreak(), *heading('Phone and laptop evidence')]
-    result.append(p('These screenshots were captured from the public production site on December 17, 2026 using an automated, hidden Edge browser. Both use target 1,500 Ω, only 1 kΩ enabled, maximum three components and 0% error. Each request returned HTTP 200 with an exact 1,500 Ω, three-resistor result. These are new captures, separate from Andrew\'s manual screenshots and Shawn\'s reported device checks.'))
+    result.append(p('These screenshots were captured from the public production site on December 17, 2026 using an automated Edge browser running in the background. Both captures use a target of 1,500 Ω, only 1 kΩ enabled, a maximum of three components, and 0% error. Each request returned HTTP 200 with an exact 1,500 Ω, three-resistor result. These are new captures, separate from my manual screenshots and Shawn\'s reported device checks.'))
     result.append(image('laptop-mixed-circuit.png', WIDTH, 370))
-    result.append(p('**Figure 1. Laptop mixed-circuit result.** Production captured at 1440 × 1100. The form, equivalent resistance, component count, error, schematic and equation are visible.', caption))
-    result.extend([PageBreak(), *heading('Phone size result and returned data')])
+    result.append(p('**Figure 1. Laptop mixed-circuit result.** The production site was captured at a viewport of 1440 × 1100 pixels. The form, equivalent resistance, component count, error, schematic, and equation are visible.', caption))
+    result.extend([PageBreak(), *heading('Phone layout and returned data')])
     views = Table([[image('phone-mixed-circuit.png', 210, 370),
                     image('phone-mixed-circuit-right.png', 210, 370)]],
                   colWidths=[228, 228])
