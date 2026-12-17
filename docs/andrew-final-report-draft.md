@@ -218,6 +218,31 @@ above distinguishes automated execution from manual deployed observations.
 Leading these areas does not mean that I manually wrote every line or personally
 executed every test recorded by the team.
 
+I also directed corrections by testing the deployed calculator and comparing
+its results with useful real circuits. I identified repeated alternatives that
+only reordered the same resistor values, and alternatives that added components
+without improving accuracy. When the revised selection omitted the valid
+470 Ω + 220 Ω option for a 687 Ω target, I pointed out the missing simpler
+solution. Those observations guided the accuracy-first best match and simpler,
+distinct alternatives used in the final selection policy.
+
+I requested the additional 1 Ω, 220 kΩ, 470 kΩ and 2.2 MΩ catalog values and the
+compact series/parallel equations beneath the schematics. I also reported
+schematic defects, including the incomplete four-parallel-resistor drawing and
+the misplaced junction marker, for correction and retesting. These were
+acceptance and technical-review contributions; Shawn remained responsible for
+the interface and diagram work under our agreed split.
+
+My manual production checks included exact series, parallel and mixed circuits,
+their displayed statistics and equations, and the no-match result when the
+component limit excluded the mixed solution. I supplied screenshots and traced
+a successful request through the Network panel's payload and response. I
+coordinated deployment and the reviewed integration into main after a manual
+production promotion was replaced by an older main-branch build. Codex executed
+the automated API checks, reproduced the empty-body failure, implemented its
+correction and reran the suite; those automated results are recorded separately
+from the browser checks I performed.
+
 For the group demo, I covered the introduction, intended users, software, and
 visuals. My backend and Statistics responsibilities complemented the interface,
 filter presentation, and diagram work assigned to Shawn. Before submission, I
@@ -226,18 +251,29 @@ describe the work I can explain.
 
 ## Phone and laptop evidence
 
-**Figure 1 — Laptop application:** insert an actual screenshot showing the
-controls, diagram, equivalent resistance, error, count, and equation. Suggested
-video reference: 4:00. Label a frame capture as a video still if used.
+The selected application screenshots should show circuit schematics, rather
+than only the form or an empty results panel.
 
-**Figure 2 — Phone application:** insert an actual phone screenshot showing
-readable controls and results. The demo shows 400×704 browser emulation around
-1:20; label that as emulation if used, and do not call it a physical-phone test.
+**Figure 1 — Laptop mixed circuit:** use Andrew's supplied production screenshot
+with only 1 kΩ enabled, target 1,500 Ω, maximum three resistors and 0% error.
+It shows the parallel pair in series with the third resistor, the 1,500 Ω
+result, count 3, 0% error and equation `(1k//1k) + 1k`. An alternative is the
+demo's 4:00 desktop mixed-result still, labeled explicitly as a video still.
 
-**Figure 3 — Request and response:** insert DevTools evidence for a calculation,
-including the payload and returned JSON. The demo's 1:25 frame shows the payload.
-Use an actual Response/Preview capture for the response rather than treating
-the request payload as returned data.
+**Figure 2 — Phone-size mixed circuit:** use Andrew's supplied production
+screenshot with DevTools at 400×704 and the 1,500 Ω mixed schematic visible,
+including its statistics and equation `1k + (1k//1k)`. Caption this as Chrome
+phone-size emulation, not a physical-phone photograph. The diagram has a
+horizontal scroll region; retain that context rather than implying every
+terminal fits simultaneously. Do not substitute the demo's 1:20 form-only
+frame for this results screenshot.
+
+**Figure 3 — Request and response beside the schematic:** use the supplied
+production captures with the 1,500 Ω mixed result on the left and the Payload
+and Response tabs on the right. The payload has `enabledValues: [1000]`,
+`maxResistors: 3` and `maxErrorPercent: 0`; the response shows resistance 1500,
+count 3, error 0 and the structured series/parallel circuit. These captures
+connect the visible schematic to the actual request and returned data.
 
 The test register records Shawn's December 17 phone and laptop checks as
 user-reported passes. The screenshots above still need to be added to this
