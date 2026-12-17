@@ -834,3 +834,35 @@ were not provided.
 | --- | --- | --- | --- | --- |
 | SH08 | Phone layout and basic flow | On a phone, open the public site; inspect readability and controls; calculate, change filters and calculate again; try invalid input. | Responsive readable page; usable controls; results follow filters; clear invalid-input message. | USER-REPORTED PASS: Shawn reported the phone checks passed. No screenshots, device details or per-step outcomes supplied. |
 | SH09 | Laptop layout and basic flow | On a laptop, open the public site; inspect at wide and narrow window sizes; calculate, change filters and calculate again; try invalid input. | Responsive readable page; usable controls; results follow filters; clear invalid-input message. | USER-REPORTED PASS: Shawn reported the laptop checks passed. No screenshots, window sizes or per-step outcomes supplied. |
+
+## Production API rerun after empty-body fix - December 17, 2026
+
+Reran all 14 checks in scripts/check-preview-api.js directly against
+https://resistor-calculator-nu.vercel.app/api/calculate using Node fetch. The
+Vercel GitHub status for main commit 283c5365e56038a1415c71682af8fd70b29ba68a
+reports "Deployment has completed" (updated 2026-12-17 18:44:50 UTC). This
+identifies the deployment associated with the tested main revision; the public
+response headers themselves do not disclose a source SHA. The response carried
+x-vercel-id iad1::iad1::zp2pv-1797533240870-603f8ddbec95.
+
+| Check | Expected | Actual | Result |
+| --- | --- | --- | --- |
+| Single exact | HTTP 200; one 1,000-ohm result | HTTP 200; one exact 1,000-ohm result | PASS |
+| Mixed maximum three | HTTP 200; exact 1,500-ohm, 3-component result | HTTP 200; exact 1,500-ohm, 3-component result | PASS |
+| Full catalog | HTTP 200; three ranked results and bounded search | HTTP 200; three results; 290,328 candidates, 738,864 assignments, 3 passes; server search 139 ms | PASS |
+| No solution | HTTP 200; empty results | HTTP 200; empty results | PASS |
+| Negative target | HTTP 400, INVALID_TARGET | HTTP 400, INVALID_TARGET | PASS |
+| Count above cap | HTTP 400, INVALID_RESISTOR_LIMIT | HTTP 400, INVALID_RESISTOR_LIMIT | PASS |
+| Noncatalog value | HTTP 400, INVALID_CATALOG | HTTP 400, INVALID_CATALOG | PASS |
+| Duplicate values | HTTP 400, INVALID_CATALOG | HTTP 400, INVALID_CATALOG | PASS |
+| Error above range | HTTP 400, INVALID_ERROR_LIMIT | HTTP 400, INVALID_ERROR_LIMIT | PASS |
+| Missing fields | HTTP 400, INVALID_TARGET | HTTP 400, INVALID_TARGET | PASS |
+| Empty JSON body | HTTP 400, INVALID_INPUT or INVALID_TARGET | HTTP 400, INVALID_INPUT | PASS; prior 415 regression resolved in production |
+| Malformed JSON | HTTP 400, MALFORMED_JSON | HTTP 400, MALFORMED_JSON | PASS |
+| Oversized JSON | HTTP 413, REQUEST_TOO_LARGE | HTTP 413, REQUEST_TOO_LARGE | PASS |
+| Unsupported media type | HTTP 415, UNSUPPORTED_MEDIA_TYPE | HTTP 415, UNSUPPORTED_MEDIA_TYPE | PASS |
+
+All 14/14 production API checks passed. Full-catalog search time was 139 ms
+on this request, a single observation and not a performance guarantee. The
+browser layout and manual DevTools request/response inspection are tracked
+separately; this run validates server HTTP behavior and not phone/laptop UI.
