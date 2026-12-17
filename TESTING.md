@@ -788,3 +788,41 @@ media types. The focused regression failed before the fix and passed afterward.
 All 35 local automated checks passed after the fix. No test expectations were
 relaxed. Production retest of the correction and the full 14-check suite remains
 PENDING until peer review, merge and deployment of the fix.
+
+## Production API correction retest - December 17, 2026
+
+Agent reran the unchanged 14-case scripts/check-preview-api.js against
+https://resistor-calculator-nu.vercel.app/ with Node fetch at 13:33
+America/New_York after PR #3 merged as 32bc49c. GitHub's Vercel status for that
+merge was success, linking to deployment 33iFtSy4cHy18YwVFkUGC1xCUgdp.
+This is direct deployed API evidence, not a manual browser or phone run.
+Full responses: docs/production-api-retest-20261217.json.
+
+Result: 14/14 PASS. The previously failing empty JSON body now returns
+400 INVALID_INPUT. Malformed JSON returns 400 MALFORMED_JSON; oversized JSON
+returns 413 REQUEST_TOO_LARGE; unsupported type returns 415
+UNSUPPORTED_MEDIA_TYPE. All status, error-code and calculation assertions in
+the original script passed without weakening the expectations.
+
+| Case | Expected / actual HTTP | Result |
+| --- | --- | --- |
+| Single exact | 200 / 200 | PASS |
+| Mixed maximum three | 200 / 200 | PASS |
+| Full 16-value catalog | 200 / 200 | PASS |
+| No solution | 200 / 200 | PASS |
+| Negative target | 400 / 400 | PASS |
+| Count above cap | 400 / 400 | PASS |
+| Noncatalog value | 400 / 400 | PASS |
+| Duplicate values | 400 / 400 | PASS |
+| Error above range | 400 / 400 | PASS |
+| Missing fields | 400 / 400 | PASS |
+| Empty body | 400 / 400 | PASS |
+| Malformed JSON | 400 / 400 | PASS |
+| Oversized JSON | 413 / 413 | PASS |
+| Unsupported type | 415 / 415 | PASS |
+
+The full-catalog request reported 412.405 ms search time and took approximately
+515 ms including the request from this environment. This single run does not
+establish a general latency guarantee. Earlier 13/14 evidence remains intact.
+This clears the empty-body production API retest; it does not claim completion
+of outstanding manual interface, accessibility, peer review or delivery tasks.

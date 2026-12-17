@@ -1,0 +1,360 @@
+{
+  "testedSite": "https://resistor-calculator-nu.vercel.app",
+  "runAt": "2026-12-17T18:33:38.900Z",
+  "outcomes": [
+    {
+      "test": "Single exact",
+      "expected": 200,
+      "actual": 200,
+      "passed": true,
+      "code": "",
+      "searchMs": 0.36803100000543054,
+      "requestMs": 209,
+      "body": {
+        "results": [
+          {
+            "canonicalId": "graph:0-1:1000",
+            "equivalentResistanceOhms": 1000,
+            "resistorCount": 1,
+            "errorPercent": 0,
+            "circuit": {
+              "type": "resistor",
+              "ohms": 1000
+            },
+            "components": [
+              1000
+            ]
+          }
+        ],
+        "message": "1 qualifying circuit found.",
+        "search": {
+          "candidatesChecked": 1,
+          "assignmentsChecked": 2,
+          "searchPasses": 2,
+          "durationMs": 0.36803100000543054
+        }
+      }
+    },
+    {
+      "test": "Mixed maximum three",
+      "expected": 200,
+      "actual": 200,
+      "passed": true,
+      "code": "",
+      "searchMs": 0.5349069999938365,
+      "requestMs": 89,
+      "body": {
+        "results": [
+          {
+            "canonicalId": "graph:0-2,0-2,1-2:1000,1000,1000",
+            "equivalentResistanceOhms": 1500,
+            "resistorCount": 3,
+            "errorPercent": 0,
+            "circuit": {
+              "type": "series",
+              "children": [
+                {
+                  "type": "resistor",
+                  "ohms": 1000
+                },
+                {
+                  "type": "parallel",
+                  "children": [
+                    {
+                      "type": "resistor",
+                      "ohms": 1000
+                    },
+                    {
+                      "type": "resistor",
+                      "ohms": 1000
+                    }
+                  ]
+                }
+              ]
+            },
+            "components": [
+              1000,
+              1000,
+              1000
+            ]
+          }
+        ],
+        "message": "1 qualifying circuit found.",
+        "search": {
+          "candidatesChecked": 7,
+          "assignmentsChecked": 14,
+          "searchPasses": 2,
+          "durationMs": 0.5349069999938365
+        }
+      }
+    },
+    {
+      "test": "Full catalog timing",
+      "expected": 200,
+      "actual": 200,
+      "passed": true,
+      "code": "",
+      "searchMs": 412.40492000000086,
+      "requestMs": 515,
+      "body": {
+        "results": [
+          {
+            "canonicalId": "graph:0-2,0-2,1-2:1000,1000,1000",
+            "equivalentResistanceOhms": 1500,
+            "resistorCount": 3,
+            "errorPercent": 0,
+            "circuit": {
+              "type": "series",
+              "children": [
+                {
+                  "type": "resistor",
+                  "ohms": 1000
+                },
+                {
+                  "type": "parallel",
+                  "children": [
+                    {
+                      "type": "resistor",
+                      "ohms": 1000
+                    },
+                    {
+                      "type": "resistor",
+                      "ohms": 1000
+                    }
+                  ]
+                }
+              ]
+            },
+            "components": [
+              1000,
+              1000,
+              1000
+            ]
+          },
+          {
+            "canonicalId": "graph:0-1,0-1:2200,4700",
+            "equivalentResistanceOhms": 1498.550724637681,
+            "resistorCount": 2,
+            "errorPercent": 0.09661835748793238,
+            "circuit": {
+              "type": "parallel",
+              "children": [
+                {
+                  "type": "resistor",
+                  "ohms": 2200
+                },
+                {
+                  "type": "resistor",
+                  "ohms": 4700
+                }
+              ]
+            },
+            "components": [
+              2200,
+              4700
+            ]
+          },
+          {
+            "canonicalId": "graph:0-2,1-2:470,1000",
+            "equivalentResistanceOhms": 1470,
+            "resistorCount": 2,
+            "errorPercent": 2,
+            "circuit": {
+              "type": "series",
+              "children": [
+                {
+                  "type": "resistor",
+                  "ohms": 470
+                },
+                {
+                  "type": "resistor",
+                  "ohms": 1000
+                }
+              ]
+            },
+            "components": [
+              470,
+              1000
+            ]
+          }
+        ],
+        "message": "3 qualifying circuits found.",
+        "search": {
+          "candidatesChecked": 290328,
+          "assignmentsChecked": 738864,
+          "searchPasses": 3,
+          "durationMs": 412.40492000000086
+        }
+      }
+    },
+    {
+      "test": "No solution",
+      "expected": 200,
+      "actual": 200,
+      "passed": true,
+      "code": "",
+      "searchMs": 0.014613999999710359,
+      "requestMs": 51,
+      "body": {
+        "results": [],
+        "message": "No circuits matched these limits. Try enabling more values or adjusting the limits.",
+        "search": {
+          "candidatesChecked": 1,
+          "assignmentsChecked": 1,
+          "searchPasses": 1,
+          "durationMs": 0.014613999999710359
+        }
+      }
+    },
+    {
+      "test": "Negative target",
+      "expected": 400,
+      "actual": 400,
+      "passed": true,
+      "code": "INVALID_TARGET",
+      "searchMs": "",
+      "requestMs": 50,
+      "body": {
+        "error": {
+          "code": "INVALID_TARGET",
+          "message": "Target resistance must be a finite number from 0.2 to 10,000,000 ohms."
+        }
+      }
+    },
+    {
+      "test": "Count above cap",
+      "expected": 400,
+      "actual": 400,
+      "passed": true,
+      "code": "INVALID_RESISTOR_LIMIT",
+      "searchMs": "",
+      "requestMs": 57,
+      "body": {
+        "error": {
+          "code": "INVALID_RESISTOR_LIMIT",
+          "message": "Maximum resistors must be an integer from 1 to 4."
+        }
+      }
+    },
+    {
+      "test": "Noncatalog value",
+      "expected": 400,
+      "actual": 400,
+      "passed": true,
+      "code": "INVALID_CATALOG",
+      "searchMs": "",
+      "requestMs": 45,
+      "body": {
+        "error": {
+          "code": "INVALID_CATALOG",
+          "message": "Choose 1–16 distinct resistor values from the approved catalog."
+        }
+      }
+    },
+    {
+      "test": "Duplicate values",
+      "expected": 400,
+      "actual": 400,
+      "passed": true,
+      "code": "INVALID_CATALOG",
+      "searchMs": "",
+      "requestMs": 50,
+      "body": {
+        "error": {
+          "code": "INVALID_CATALOG",
+          "message": "Choose 1–16 distinct resistor values from the approved catalog."
+        }
+      }
+    },
+    {
+      "test": "Error above range",
+      "expected": 400,
+      "actual": 400,
+      "passed": true,
+      "code": "INVALID_ERROR_LIMIT",
+      "searchMs": "",
+      "requestMs": 45,
+      "body": {
+        "error": {
+          "code": "INVALID_ERROR_LIMIT",
+          "message": "Maximum error must be a finite number from 0 to 25 percent."
+        }
+      }
+    },
+    {
+      "test": "Missing fields",
+      "expected": 400,
+      "actual": 400,
+      "passed": true,
+      "code": "INVALID_TARGET",
+      "searchMs": "",
+      "requestMs": 52,
+      "body": {
+        "error": {
+          "code": "INVALID_TARGET",
+          "message": "Target resistance must be a finite number from 0.2 to 10,000,000 ohms."
+        }
+      }
+    },
+    {
+      "test": "Empty body",
+      "expected": 400,
+      "actual": 400,
+      "passed": true,
+      "code": "INVALID_INPUT",
+      "searchMs": "",
+      "requestMs": 39,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Request body must be a JSON object."
+        }
+      }
+    },
+    {
+      "test": "Malformed JSON",
+      "expected": 400,
+      "actual": 400,
+      "passed": true,
+      "code": "MALFORMED_JSON",
+      "searchMs": "",
+      "requestMs": 40,
+      "body": {
+        "error": {
+          "code": "MALFORMED_JSON",
+          "message": "Request body must contain valid JSON."
+        }
+      }
+    },
+    {
+      "test": "Oversized JSON",
+      "expected": 413,
+      "actual": 413,
+      "passed": true,
+      "code": "REQUEST_TOO_LARGE",
+      "searchMs": "",
+      "requestMs": 36,
+      "body": {
+        "error": {
+          "code": "REQUEST_TOO_LARGE",
+          "message": "Request body must be 4 KiB or smaller."
+        }
+      }
+    },
+    {
+      "test": "Unsupported type",
+      "expected": 415,
+      "actual": 415,
+      "passed": true,
+      "code": "UNSUPPORTED_MEDIA_TYPE",
+      "searchMs": "",
+      "requestMs": 52,
+      "body": {
+        "error": {
+          "code": "UNSUPPORTED_MEDIA_TYPE",
+          "message": "Send the request as application/json."
+        }
+      }
+    }
+  ]
+}
