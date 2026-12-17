@@ -743,3 +743,48 @@ smoke checks. The production 14-check API rerun is pending; it was not supplied
 in this conversation. Final production acceptance remains pending.
 
 Integration validation: all 34 local automated checks passed on December 17, 2026. No manual production retest is claimed by this local run.
+
+## Production API run and empty-body correction - December 17, 2026
+
+Agent executed the repository's scripts/check-preview-api.js against
+https://resistor-calculator-nu.vercel.app/ using Node fetch, with relative URLs
+resolved to that production origin. This was a direct deployed API check, not a
+manual browser/phone test. The run began at 13:28 America/New_York. Production
+main was 68e4fa5 after PR #2 merged; the response did not identify a build SHA.
+Full actual response evidence is in docs/production-api-checks-20261217.json.
+
+Result: 13/14 passed. Full-catalog search reported approximately 347 ms server
+search time and 393 ms total request time on this run; this is a single measured
+request, not a performance guarantee.
+
+| Check | Expected HTTP | Actual HTTP | Actual result |
+| --- | --- | --- | --- |
+| Single exact | 200 | 200 | PASS |
+| Mixed maximum three | 200 | 200 | PASS |
+| Full catalog timing | 200 | 200 | PASS |
+| No solution | 200 | 200 | PASS |
+| Negative target | 400 | 400 | PASS |
+| Count above cap | 400 | 400 | PASS |
+| Noncatalog value | 400 | 400 | PASS |
+| Duplicate values | 400 | 400 | PASS |
+| Error above range | 400 | 400 | PASS |
+| Missing fields | 400 | 400 | PASS |
+| Empty body | 400 | 415 | FAIL |
+| Malformed JSON | 400 | 400 | PASS |
+| Oversized JSON | 413 | 413 | PASS |
+| Unsupported type | 415 | 415 | PASS |
+
+The empty application/json request returned 415 UNSUPPORTED_MEDIA_TYPE instead
+of the contract's 400 invalid-input response. Express req.is() checks body
+framing as well as media type, returning null when Content-Length and
+Transfer-Encoding are both absent. A local HTTP regression removes those
+framing headers from an empty request and reproduced the same 415 failure.
+This establishes a reproducible failure mode; it does not claim observation of
+Vercel's internal forwarded headers.
+
+The route now checks the declared Content-Type directly, allowing empty JSON
+requests to reach existing 400 input validation while retaining 415 for other
+media types. The focused regression failed before the fix and passed afterward.
+All 35 local automated checks passed after the fix. No test expectations were
+relaxed. Production retest of the correction and the full 14-check suite remains
+PENDING until peer review, merge and deployment of the fix.
