@@ -899,3 +899,20 @@ No sharing settings were changed. Video download, playback, audio, both
 speakers and required demo content were not inspected. FR05's missing-link
 item is resolved; access and content verification remain pending. Confirm
 the link works while signed out before report submission.
+
+## Demo access retest and visual review — December 17, 2026
+
+After the user resent the same Drive link, the unauthenticated shared-page GET
+returned 200 and identified the MP4. The Google download endpoint then supplied
+470,084,757 bytes. Video Understanding decoded the recording: 382 seconds,
+1920×1200, 30 fps, audio track present. The earlier 401 above is retained as
+history; access/download and frame decoding now pass.
+
+The [timestamped review](docs/demo-review.md) records visible deployed URL,
+400×704 responsive emulation, HTTP 200 calculation, request payload, source code,
+invalid 10.1-MΩ target rejection, no match, statistics, equations and filters.
+These are observations of the recording, not newly executed deployed cases.
+Sampled frames do not confirm a displayed server JSON response. Audio cannot
+be perceived in this session, so both speakers, narration and audio quality
+remain unverified. Signed-out browser playback and report screenshots remain
+separate checks. No video binary is committed.

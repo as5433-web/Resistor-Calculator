@@ -9,10 +9,11 @@ Repository: https://github.com/as5433-web/Resistor-Calculator
 Application: https://resistor-calculator-nu.vercel.app/
 
 Demo video: [Google Drive recording](https://drive.google.com/file/d/1G9nfOX2q_c0fNp-o7hRlHnWCTSDgb5BI/view?usp=sharing),
-supplied by the user on December 17. An unauthenticated HTTPS request returned
-401 Unauthorized during this review; the web reader could not access it either.
-Playback, audio, both speakers and required content could not be inspected.
-Confirm viewer access while signed out before using the link in the reports.
+supplied by the user on December 17. The initial unauthenticated request returned
+401, but the follow-up returned 200 and allowed the MP4 to be downloaded and
+decoded. The recording is 6:22 at 1920×1200 with an audio track. See the
+[timestamped visual review](demo-review.md). The review could inspect frames,
+but could not listen to narration or confirm both speakers.
 
 ## Verified evidence available
 
@@ -33,11 +34,11 @@ Earlier deployment-status evidence remains in TESTING.md.
 
 ## Finish before submission
 
-- Verify the supplied video link opens while signed out, and check audio and
-  playback. If needed, set Drive General access to Anyone with the link, Viewer,
-  or provide an accessible unlisted video link. Confirm both members speak and the recording shows the deployed
-  URL, purpose/users, main flow, DevTools request/response, invalid input, both
-  advanced features and an explained code section.
+- Check browser playback and audio while signed out. Unauthenticated download
+  and frame decoding now pass. Confirm both members speak, explain users/purpose
+  and the displayed code, and show the server's JSON response in DevTools as
+  well as the request payload. The sampled frames confirm the deployed URL,
+  main flow, invalid target, filters, statistics and source code; see the review.
 - Save actual phone and laptop screenshots for both reports, with viewport or
   device details. Include controls, a readable schematic/statistics/equation,
   and a DevTools request/response capture. No browser was connected during this
