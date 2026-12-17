@@ -708,3 +708,38 @@ Local combined suite: 34/34 PASS, including equation grouping/units and
 per-circuit navigation regressions. git diff --check PASS. Manual visual checks
 on the combined deployed build remain PENDING; earlier preview evidence applies
 to its recorded revisions.
+
+## Production branch integration and screenshot evidence - December 17, 2026
+
+The production domain https://resistor-calculator-nu.vercel.app/ was manually
+promoted to the current application, then reverted to the older interface after
+main commit 26ec0c8 triggered a successful Vercel deployment. A fresh public GET
+confirmed the old HTML (12-value catalog, numbered panels, 0.1-ohm minimum).
+This was observed independently of the user's browser cache. The Vercel status
+for 26ec0c8 links to deployment FSrPemtGFcjugGVNdYpdMGS31vkx.
+
+This integration combines application build 9f18727 with main's test record.
+The collaborator's complete record is preserved verbatim in
+[docs/deployed-acceptance-20261217.md](docs/deployed-acceptance-20261217.md).
+That record's 12-value expectations describe the older catalog and must not be
+used as the acceptance criteria for the current 16-value application. Its
+reported outcomes remain user reports; no additional review is inferred.
+
+Andrew supplied production screenshots in this chat before the reversion.
+Only 1 kohm was enabled and error allowance was 0% in every case below.
+Screenshots show the production URL, but do not independently identify its SHA.
+
+| ID | Item under test | Steps | Expected result | Actual result |
+| --- | --- | --- | --- | --- |
+| PROD-S1 | Series statistics, diagram and equation | Target 2000 ohms, maximum 2; calculate. | Two 1-kohm resistors in series; 2000 ohms, 0% error; equation 1k + 1k. | PASS: observed in supplied screenshot. |
+| PROD-P1 | Parallel statistics, diagram and equation | Target 500 ohms, maximum 2; calculate. | Two 1-kohm resistors in parallel; 500 ohms, 0% error; equation 1k//1k. | PASS: observed in supplied screenshot. |
+| PROD-M1 | Mixed statistics, diagram and equation | Target 1500 ohms, maximum 3; calculate. | Three resistors, one in series with a parallel pair; 1500 ohms, 0% error; correctly grouped equation. | PASS: screenshot shows (1k//1k) + 1k with matching wiring. |
+| PROD-N1 | Count filter excludes exact mixed solution | Target 1500 ohms, maximum 2; calculate. | No matching circuit and no stale schematic. | PASS: observed no-match message and cleared schematic in supplied screenshot. |
+
+These passes apply to the build shown in the screenshots, not the older build
+subsequently served by production. After peer review and merge of this combined
+branch into main, confirm the production deployment source and repeat essential
+smoke checks. The production 14-check API rerun is pending; it was not supplied
+in this conversation. Final production acceptance remains pending.
+
+Integration validation: all 34 local automated checks passed on December 17, 2026. No manual production retest is claimed by this local run.
