@@ -20,7 +20,9 @@ function createApp({ search = searchCircuits } = {}) {
   });
 
   app.post('/api/calculate', (req, res, next) => {
-    if (!req.is('application/json')) {
+    // req.is() also checks body framing; an empty JSON request can have none.
+    const mediaType = (req.get('Content-Type') || '').split(';', 1)[0].trim().toLowerCase();
+    if (mediaType !== 'application/json') {
       return sendError(res, 415, 'UNSUPPORTED_MEDIA_TYPE', 'Send the request as application/json.');
     }
     return jsonBody(req, res, next);

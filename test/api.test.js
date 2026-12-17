@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createServer } = require('node:http');
 const { createApp } = require('../server');
 const { RESISTOR_VALUES } = require('../lib/catalog');
 const valid = { targetOhms: 1500, enabledValues: [1000], maxResistors: 3, maxErrorPercent: 0 };
@@ -48,6 +49,22 @@ test('reject malformed, empty, oversized, primitive and unsupported bodies consi
       assert.equal(typeof response.body.error.code, 'string');
       assert.equal('stack' in response.body.error, false);
     }
+  });
+});
+
+test('empty JSON without body framing is invalid input rather than unsupported media', async () => {
+  const app = createApp();
+  const proxy = createServer((req, res) => {
+    // Model an empty request forwarded without Content-Length or Transfer-Encoding.
+    delete req.headers['content-length'];
+    delete req.headers['transfer-encoding'];
+    app(req, res);
+  });
+  await withServer(proxy, async (url) => {
+    const response = await post(url, '');
+    assert.equal(response.status, 400);
+    assert.equal(response.body.error.code, 'INVALID_INPUT');
+    assert.equal((await post(url, '', 'text/plain')).status, 415);
   });
 });
 
