@@ -251,33 +251,29 @@ describe the work I can explain.
 
 ## Phone and laptop evidence
 
-The selected application screenshots should show circuit schematics, rather
-than only the form or an empty results panel.
+The PDF includes new production screenshots captured on December 17, 2026
+using a hidden automated Edge browser. These are separate from Andrew's manual
+screenshots and Shawn's reported phone/laptop passes. Both captures used a
+1,500 Ω target, only 1 kΩ enabled, maximum three resistors and 0% error; both
+received HTTP 200 and the expected exact mixed circuit.
 
-**Figure 1 — Laptop mixed circuit:** use Andrew's supplied production screenshot
-with only 1 kΩ enabled, target 1,500 Ω, maximum three resistors and 0% error.
-It shows the parallel pair in series with the third resistor, the 1,500 Ω
-result, count 3, 0% error and equation `(1k//1k) + 1k`. An alternative is the
-demo's 4:00 desktop mixed-result still, labeled explicitly as a video still.
+**Figure 1 — Laptop mixed circuit at 1440×1100:** the controls, schematic,
+1,500 Ω result, count 3, 0% error and equation `1k + (1k//1k)` are visible.
 
-**Figure 2 — Phone-size mixed circuit:** use Andrew's supplied production
-screenshot with DevTools at 400×704 and the 1,500 Ω mixed schematic visible,
-including its statistics and equation `1k + (1k//1k)`. Caption this as Chrome
-phone-size emulation, not a physical-phone photograph. The diagram has a
-horizontal scroll region; retain that context rather than implying every
-terminal fits simultaneously. Do not substitute the demo's 1:20 form-only
-frame for this results screenshot.
+![Laptop production mixed-circuit result](report-images/laptop-mixed-circuit.png)
 
-**Figure 3 — Request and response beside the schematic:** use the supplied
-production captures with the 1,500 Ω mixed result on the left and the Payload
-and Response tabs on the right. The payload has `enabledValues: [1000]`,
-`maxResistors: 3` and `maxErrorPercent: 0`; the response shows resistance 1500,
-count 3, error 0 and the structured series/parallel circuit. These captures
-connect the visible schematic to the actual request and returned data.
+**Figure 2 — Phone-size mixed circuit at 400×704:** two views show the left
+and right horizontal scroll positions of the same schematic. These are browser
+emulation screenshots, not physical-phone photographs.
 
-The test register records Shawn's December 17 phone and laptop checks as
-user-reported passes. The screenshots above still need to be added to this
-draft; no new device-specific results are claimed here.
+![Phone-size result at left scroll position](report-images/phone-mixed-circuit.png)
+
+![Phone-size result at right scroll position](report-images/phone-mixed-circuit-right.png)
+
+The saved request/response records beside these images contain the actual
+payload and returned circuit/statistics. The PDF includes a compact table of
+those values. Andrew's previously supplied DevTools captures remain additional
+manual evidence in the conversation.
 
 ## Limitations and future work
 
@@ -296,10 +292,10 @@ types, but those would require new validation and, for capacitors and inductors,
 their own combination equations. Additional scope should follow the verified
 resistor application rather than weaken its bounded search or correctness.
 
-The remaining evidence limitations include clean-install/start verification,
-some final manual acceptance cases, and the missing screenshots in this draft.
-The report should retain those distinctions unless new checks are actually
-performed and recorded before submission.
+The remaining evidence limitations include clean-install/start verification and
+manual acceptance cases not marked complete in the test register. Automated
+checks and browser emulation supplement recorded manual observations; they do
+not establish physical-device testing.
 
 ## References
 

@@ -1,0 +1,61 @@
+{
+  "url": "https://resistor-calculator-nu.vercel.app/",
+  "capturedAt": "2026-12-17T20:36:56.058Z",
+  "viewport": {
+    "width": 1440,
+    "height": 1100
+  },
+  "status": 200,
+  "request": {
+    "targetOhms": 1500,
+    "enabledValues": [
+      1000
+    ],
+    "maxResistors": 3,
+    "maxErrorPercent": 0
+  },
+  "response": {
+    "results": [
+      {
+        "canonicalId": "graph:0-2,0-2,1-2:1000,1000,1000",
+        "equivalentResistanceOhms": 1500,
+        "resistorCount": 3,
+        "errorPercent": 0,
+        "circuit": {
+          "type": "series",
+          "children": [
+            {
+              "type": "resistor",
+              "ohms": 1000
+            },
+            {
+              "type": "parallel",
+              "children": [
+                {
+                  "type": "resistor",
+                  "ohms": 1000
+                },
+                {
+                  "type": "resistor",
+                  "ohms": 1000
+                }
+              ]
+            }
+          ]
+        },
+        "components": [
+          1000,
+          1000,
+          1000
+        ]
+      }
+    ],
+    "message": "1 qualifying circuit found.",
+    "search": {
+      "candidatesChecked": 7,
+      "assignmentsChecked": 14,
+      "searchPasses": 2,
+      "durationMs": 0.1072310000017751
+    }
+  }
+}
