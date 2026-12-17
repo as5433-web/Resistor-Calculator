@@ -889,3 +889,13 @@ FR02/FR03 began at 2026-12-17 14:55 America/New_York. Full response evidence:
 The source revision identifies inspected main; responses do not disclose their
 deployment SHA. These direct HTTP checks supplement manual tests and do not
 increase the count of manually executed deployed cases.
+
+## Supplied demo link — December 17, 2026
+
+User supplied the [Drive recording](https://drive.google.com/file/d/1G9nfOX2q_c0fNp-o7hRlHnWCTSDgb5BI/view?usp=sharing).
+The web reader reported the page inaccessible. A separate unauthenticated
+PowerShell HTTPS GET to the exact shared URL returned 401 Unauthorized.
+No sharing settings were changed. Video download, playback, audio, both
+speakers and required demo content were not inspected. FR05's missing-link
+item is resolved; access and content verification remain pending. Confirm
+the link works while signed out before report submission.

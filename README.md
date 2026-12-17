@@ -4,6 +4,10 @@ Semester project by Andrew Soleiman and Shawn Leyson. The calculator searches se
 
 Public repository: https://github.com/as5433-web/Resistor-Calculator
 
+Demo recording: [Google Drive video](https://drive.google.com/file/d/1G9nfOX2q_c0fNp-o7hRlHnWCTSDgb5BI/view?usp=sharing).
+Viewer access and playback remain unverified; the December 17 unauthenticated
+access check returned 401 Unauthorized.
+
 For current delivery evidence and remaining report materials, see
 [final report readiness](docs/final-report-readiness.md). Historical pending
 entries in the test register apply to their recorded builds and dates.
