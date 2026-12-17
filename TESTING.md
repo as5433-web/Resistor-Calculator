@@ -866,3 +866,26 @@ All 14/14 production API checks passed. Full-catalog search time was 139 ms
 on this request, a single observation and not a performance guarantee. The
 browser layout and manual DevTools request/response inspection are tracked
 separately; this run validates server HTTP behavior and not phone/laptop UI.
+
+## Final report readiness audit — December 17, 2026
+
+Inspected main: `9e5f823`; task branch:
+`docs/final-report-readiness-20261217`. This audit fetched the newer production
+records before assessing readiness; the initial layout checkout was stale.
+Historical pending entries above remain attached to their original revisions.
+The current evidence index and outstanding materials are in
+[docs/final-report-readiness.md](docs/final-report-readiness.md).
+
+| ID | Item | Steps | Expected | Actual / evidence |
+| --- | --- | --- | --- | --- |
+| FR01 | Local regression | Run bundled Node with `--test test/search.test.js test/api.test.js test/diagram.test.js test/app.test.js` on inspected main. | All automated tests pass. | PASS: 35/35, zero failures. Existing dependencies; not npm ci/start evidence. Electron crashpad emitted access-denied diagnostics, but test assertions and runner completed successfully. |
+| FR02 | Production API regression | Execute unchanged scripts/check-preview-api.js using Node fetch resolved to the production origin. | All 14 expected status/body checks pass. | PASS: 14/14; empty body 400, malformed JSON 400, oversized JSON 413, unsupported type 415. Full-catalog server search about 266 ms on this request. |
+| FR03 | Public page, assets and greeting | Direct HTTPS GET `/`, `/app.js`, `/styles.css`, `/diagram.js`, `/api/hello`. | 200 for each and expected greeting JSON. | PASS: all five returned 200; greeting was `{"message":"Hello from the server"}`. No browser rendering claim. |
+| FR04 | Clean local install/start | Resolve standalone node/npm and check documented npm ci/start workflow. | Fresh lockfile installation and observed local startup. | BLOCKED: standalone node/npm not available in this shell; bundled Node and existing node_modules used only for FR01. |
+| FR05 | Final visual evidence and video | Inspect browser availability and obtain recorded demo share link. | Phone/laptop screenshots, request capture, and playable unlisted video with required content. | PENDING: browser inventory returned no apps or browsers. User reports video recorded; link/content/playback not yet verified. Existing SH08/SH09 remain user-reported passes. |
+
+FR02/FR03 began at 2026-12-17 14:55 America/New_York. Full response evidence:
+[docs/final-readiness-http-20261217.json](docs/final-readiness-http-20261217.json).
+The source revision identifies inspected main; responses do not disclose their
+deployment SHA. These direct HTTP checks supplement manual tests and do not
+increase the count of manually executed deployed cases.

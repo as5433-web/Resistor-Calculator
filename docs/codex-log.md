@@ -19,7 +19,8 @@ foundation evidence; it did not complete the user's entire implementation piece.
 
 ## Further prompts
 
-Prompt 2 is recorded below. Prompt 3 remains pending; no example invented.
+Prompts 2 and 3 are recorded below. Historical pending statements describe
+the evidence available on their original dates.
 
 ## Codex tool execution error — Git fetch permissions
 
@@ -240,3 +241,24 @@ Two focused UI tests cover nine notation/grouping fixtures and navigation among
 three cards; all 34 local tests pass. Deployed visual/phone confirmation remains
 pending. The isolated task branch preserves the current target boundary and
 catalog/layout changes; no server computation or API schema was modified.
+
+## Prompt 3 — final report readiness, December 17, 2026
+
+User prompt: "the video was recorded, is there anything else that needs to be
+done before we write the final project report?" Follow-up authorization:
+"ok, go for it".
+
+Outcome: audited delivery records, fetched current main and discovered newer
+production API/filter/phone/laptop evidence than the initial checkout contained.
+Reran all 35 local tests successfully and all 14 production API checks, recorded
+raw responses and public-resource checks, corrected the stale README target
+minimum from 0.1 to 0.2 ohms and outdated deployment wording, and created a
+shared report evidence checklist. No individually submitted report was written.
+Video playback, screenshots and clean npm installation remain unverified.
+
+Observed Codex error: the first readiness answer used the stale layout branch
+and described already-recorded production checks as still outstanding. Detection:
+fetching and reading current main exposed December 17 passing evidence. Fix:
+corrected the assessment, based the audit on `9e5f823`, preserved historical
+entries, and added a current evidence index. This is an evidence-review error,
+not a newly discovered calculator defect.

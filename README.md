@@ -2,6 +2,12 @@
 
 Semester project by Andrew Soleiman and Shawn Leyson. The calculator searches series, parallel, and mixed resistor networks using the approved catalog. Search filters let you set a target, allowed values, maximum of four resistors per circuit, and an error allowance from 0% to 25%.
 
+Public repository: https://github.com/as5433-web/Resistor-Calculator
+
+For current delivery evidence and remaining report materials, see
+[final report readiness](docs/final-report-readiness.md). Historical pending
+entries in the test register apply to their recorded builds and dates.
+
 See [BUILD_PLAN.md](BUILD_PLAN.md) for the product scope, phased implementation roadmap, verification gates, and submission checklist. The plan describes future work; it does not mark features or tests as completed.
 
 The interface uses a warm gray and orange palette. On wider screens, target and
@@ -26,7 +32,7 @@ screens.
 Install Node.js LTS (including npm), then run from the repository root:
 
 ```sh
-npm install
+npm ci
 npm start
 ```
 
@@ -36,7 +42,7 @@ Open http://localhost:3000 to use the calculator. Set `PORT` to use a different 
 
 The catalog now has 16 approved values, including **1 Ω, 220 kΩ, 470 kΩ, and
 2.2 MΩ**, added December 10. All are enabled by default. The four-resistor cap,
-5% default error allowance, and 0.1 Ω–10 MΩ target range remain unchanged. Server
+5% default error allowance, and supported 0.2 Ω–10 MΩ target range apply. Server
 catalog definitions are in `lib/catalog.js`; the browser's displayed values are
 checked against the approved list by the UI tests.
 
@@ -63,10 +69,11 @@ network and a two-part 470 + 220 = 690-ohm series alternative (about 0.437% erro
 
 Public Vercel URL: https://resistor-calculator-nu.vercel.app
 
-On December 3, 2026, direct HTTPS checks returned 200 for the starter page and
-`GET /api/hello`. Andrew later supplied a real calculation response, confirmed
-three visible result cards, and reported that the site works on mobile. These
-observations apply to the earlier deployed build; the engine-verification branch
-still needs deployed verification and Shawn's review before merging. See
-[TESTING.md](TESTING.md) for evidence and outstanding checks, and the
-[API handoff](docs/api.md) for the response contract.
+On December 17, 2026, a fresh direct HTTPS run passed all 14 calculation API
+checks; the public page, three front-end assets and `GET /api/hello` returned
+200. All 35 local automated tests also passed using VS Code's bundled Node and
+existing dependencies. These are separate from manual browser evidence.
+Shawn's December 17 phone/laptop checks are recorded as user-reported passes;
+screenshots and device details were not supplied. Response headers do not
+identify the deployed source SHA. See [TESTING.md](TESTING.md) for dated
+evidence and limitations, and the [API handoff](docs/api.md) for the contract.
