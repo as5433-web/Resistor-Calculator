@@ -6,6 +6,17 @@
   const PARALLEL_GAP = 28;
   let nextDiagramId = 0;
 
+  // Associative groups share one layout region. Preserve series order and never
+  // change the calculation data supplied by the server.
+  function flattenGroups(node) {
+    if (node.type === 'resistor') return node;
+    const children = node.children.flatMap((child) => {
+      const normalized = flattenGroups(child);
+      return normalized.type === node.type ? normalized.children : [normalized];
+    });
+    return { type: node.type, children };
+  }
+
   function measure(node) {
     if (node.type === 'resistor') return { width: RESISTOR_WIDTH, height: RESISTOR_HEIGHT };
     const children = node.children.map(measure);
@@ -35,6 +46,38 @@
     const text = svgElement('text', { x, y, class: className, 'text-anchor': anchor });
     text.textContent = value;
     svg.append(text);
+  }
+
+  // A dot marks a real wire split (three or more directions), not a group's
+  // logical endpoint. Nested groups can end in the middle of a straight rail.
+  function addJunctions(svg) {
+    const wires = [...svg.children].filter((element) => element.getAttribute('class') === 'wire')
+      .map((line) => ['x1', 'y1', 'x2', 'y2'].map((name) => Number(line.getAttribute(name))));
+    const points = new Map();
+    const addPoint = (x, y) => points.set(`${x},${y}`, [x, y]);
+    for (const [x1, y1, x2, y2] of wires) {
+      addPoint(x1, y1);
+      addPoint(x2, y2);
+      if (y1 !== y2) continue;
+      for (const [a, b, c, d] of wires) {
+        if (a === c && a >= Math.min(x1, x2) && a <= Math.max(x1, x2) &&
+            y1 >= Math.min(b, d) && y1 <= Math.max(b, d)) addPoint(a, y1);
+      }
+    }
+    for (const [x, y] of points.values()) {
+      const directions = new Set();
+      for (const [x1, y1, x2, y2] of wires) {
+        if (y1 === y2 && y === y1 && x >= Math.min(x1, x2) && x <= Math.max(x1, x2)) {
+          if (x > Math.min(x1, x2)) directions.add('left');
+          if (x < Math.max(x1, x2)) directions.add('right');
+        }
+        if (x1 === x2 && x === x1 && y >= Math.min(y1, y2) && y <= Math.max(y1, y2)) {
+          if (y > Math.min(y1, y2)) directions.add('up');
+          if (y < Math.max(y1, y2)) directions.add('down');
+        }
+      }
+      if (directions.size >= 3) svg.append(svgElement('circle', { cx: x, cy: y, r: 3.5, class: 'junction' }));
+    }
   }
 
   function formatResistance(ohms) {
@@ -68,6 +111,7 @@
     if (node.type === 'series') {
       const totalWidth = sizes.reduce((sum, size) => sum + size.width, 0) + SERIES_GAP * (sizes.length - 1);
       let cursor = x1 + ((x2 - x1) - totalWidth) / 2;
+      addLine(svg, x1, y, cursor, y);
       for (let index = 0; index < node.children.length; index += 1) {
         const childWidth = sizes[index].width;
         const childLeft = cursor;
@@ -76,6 +120,7 @@
         renderNode(svg, node.children[index], childLeft, childRight, y);
         cursor = childRight + SERIES_GAP;
       }
+      addLine(svg, cursor - SERIES_GAP, y, x2, y);
       return;
     }
 
@@ -86,18 +131,16 @@
       addLine(svg, x1, firstY, x1, lastY);
       addLine(svg, x2, firstY, x2, lastY);
     }
-    let childY = firstY;
+    let branchTop = y - totalHeight / 2;
     for (let index = 0; index < node.children.length; index += 1) {
-      if (sizes.length > 1) {
-        svg.append(svgElement('circle', { cx: x1, cy: childY, r: 3.5, class: 'junction' }));
-        svg.append(svgElement('circle', { cx: x2, cy: childY, r: 3.5, class: 'junction' }));
-      }
+      const childY = branchTop + sizes[index].height / 2;
       renderNode(svg, node.children[index], x1, x2, childY);
-      childY += sizes[index].height + PARALLEL_GAP;
+      branchTop += sizes[index].height + PARALLEL_GAP;
     }
   }
 
   function renderCircuitDiagram(circuit, equivalentResistanceOhms, resistorCount) {
+    circuit = flattenGroups(circuit);
     nextDiagramId += 1;
     const titleId = `diagram-title-${nextDiagramId}`;
     const descriptionId = `diagram-description-${nextDiagramId}`;
@@ -128,6 +171,7 @@
     addText(svg, 16, centerY - 12, 'A', 'terminal-label');
     addText(svg, totalWidth - 16, centerY - 12, 'B', 'terminal-label');
     renderNode(svg, circuit, terminalStart, terminalEnd, centerY);
+    addJunctions(svg);
 
     const wrapper = document.createElement('div');
     wrapper.className = 'diagram-scroll';

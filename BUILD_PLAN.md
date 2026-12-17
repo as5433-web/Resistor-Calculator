@@ -30,6 +30,7 @@ Each result card will show:
 - A readable schematic with labeled terminals, connected wires, and every component value.
 - Equivalent resistance, absolute percentage error, and resistor count.
 - A short connection description and a component list including repeated-value quantities.
+- A compact equation below the description: + for series and // for parallel, with parenthesized mixed groups and a notation/unit legend. Derive it from the same circuit as the schematic.
 - A “Best match” label on the first result, with an explanation of the ranking.
 - A target-versus-result comparison that uses text as well as color.
 
@@ -49,7 +50,7 @@ Every control needs a programmatic label, visible keyboard focus, and useful val
 
 ## 3. Scope boundaries
 
-The committed product uses plain HTML/CSS/JavaScript, Node.js, and Express. It supports exactly the approved catalog: 10, 100, 220, 330, 470, 1,000, 2,200, 4,700, 10,000, 47,000, 100,000, and 1,000,000 ohms.
+The committed product uses plain HTML/CSS/JavaScript, Node.js, and Express. The user expanded the approved catalog on December 10 to: 1, 10, 100, 220, 330, 470, 1,000, 2,200, 4,700, 10,000, 47,000, 100,000, 220,000, 470,000, 1,000,000, and 2,200,000 ohms. All 16 values are enabled by default.
 
 No accounts, database, file uploads, custom resistor values, paid services, or external calculation API are needed. Do not increase the four-resistor cap without an agreed scope change and performance verification.
 
@@ -105,14 +106,14 @@ The starter `/api/hello` route can remain through initial deployment verificatio
 | Item | Initial implementation choice |
 | --- | --- |
 | Target resistance | 0.1–10,000,000 ohms inclusive; positive finite JSON number |
-| Enabled values | 1–12 distinct values from the fixed catalog; reject duplicates and noncatalog entries |
+| Enabled values | 1–16 distinct values from the fixed catalog; reject duplicates and noncatalog entries |
 | Resistor maximum | Integer 1–4; default UI value 4 |
 | Error allowance | Finite number 0–25% inclusive; default UI value 5% |
 | Request body | Explicit 4 KiB JSON limit |
 | Results | At most 3 |
-| Search budget | Provisional ceiling of 1,000,000 candidate evaluations and 1 second of search time per request; confirm against measured complete-search requirements before release |
+| Search budget | Expanded-catalog limit: 2,500,000 attempted assignments and 2 seconds across all passes; full 16-value searches need at most 2,213,424 assignments; confirm deployed timings before release |
 
-The broad target range deliberately allows valid targets with no available solution. With the full catalog and four resistors, 2.5 ohms and 4 megohms are the attainable extreme values. Targets outside those extremes still require correct error-based qualification; do not reject them merely because an exact match is impossible.
+The broad target range deliberately allows valid targets with no available solution. With the expanded catalog and four resistors, 0.25 ohms and 8.8 megohms are the attainable extremes. Targets outside those extremes still require correct error-based qualification; do not reject them merely because an exact match is impossible. The supported target range remains 0.1–10,000,000 ohms.
 
 Measure candidate counts and runtime before treating the provisional budget as final. Account for simultaneous requests and cold starts. If complete supported searches cannot finish reliably, optimize enumeration or use bounded precomputation; do not silently narrow topology coverage or component choices. Update documented implementation limits when evidence warrants it without changing the confirmed product scope.
 
@@ -123,8 +124,8 @@ Measure candidate counts and runtime before treating the provisional budget as f
 3. Independently enumerate small undirected multigraphs with distinct terminals and at most four resistor edges. Parallel edges must be permitted. Remove invalid networks and compare their topologies against the runtime generator. Use graph isomorphism with interchangeable terminal labels to avoid counting redrawings as new networks.
 4. Record why the implemented generator covers all valid layouts at the supported cap. If any valid graph escapes series/parallel representation, add support before claiming complete coverage. General bridge handling is not assumed just because mixed circuits work.
 5. Cross-check equivalent resistance with an independent nodal-analysis solver in verification, plus hand-calculated series, parallel, and mixed fixtures.
-6. Define uniqueness by component-valued electrical graph up to node relabeling and terminal reversal. Different drawings or operand orders of the same network are duplicates. Distinct networks with the same equivalent resistance may remain separate choices. Do not deduplicate solely by resistance.
-7. Rank by unrounded absolute percentage error, then fewer resistors, then canonical identifier. Round only presentation values. Specify a small, scale-aware numerical comparison policy for exact matches and tolerance boundaries and test it so it cannot materially widen the user's allowance.
+6. Define candidate identity by component-valued electrical graph up to node relabeling and terminal reversal. Return at most one circuit per distinct set of component values (ignore order/quantities for this diversity comparison). Preserve complete candidate coverage. Exclude extra-part extensions that contain all parts/quantities of an already selected circuit with equal or worse error. Continue seeking useful qualifying alternatives; the December 10 687-ohm clarification supersedes the earlier no-refill shortlist rule. Never invent values or silently relax filters to fill slots.
+7. First return the most accurate qualifying circuit, then seek up to two alternatives ranked by fewer resistors, lower error and canonical ID. The first result uses error, then count, then ID. Round only presentation values. Specify a small, scale-aware numerical comparison policy for exact matches and tolerance boundaries and test it so it cannot materially widen the user's allowance.
 8. Generate SVG and calculation statistics from the same structured circuit. Verify both component labels and terminal connectivity.
 
 Topology coverage and bounded runtime are release gates. Attractive diagrams do not substitute for either.
@@ -232,7 +233,47 @@ Use local automated tests for graph coverage, independent resistance calculation
 
 ## 7. Ownership and collaboration
 
-Andrew owns the confirmed Statistics feature; Shawn owns Search and Filter. Allocate deployment, engine, rendering, and documentation work together at implementation kickoff rather than inventing individual contribution claims now. Both members must review and understand the calculation engine, request validation, and diagram wiring.
+The user accepted the following two-person work split. These are planned responsibilities, not claims of completed contributions. Andrew leads calculations/API and Statistics; Shawn leads the interface and Search and Filter. Both members must review and understand the calculation engine, request validation, and diagram wiring.
+
+### File and feature ownership
+
+| Area | Lead | Responsibilities and primary files | Other member's review |
+| --- | --- | --- | --- |
+| Calculation engine | Andrew | `lib/catalog.js`, `lib/circuits.js`, `lib/search.js`; evaluation, topology coverage, deduplication, ranking, resource limits | Shawn checks hand-worked fixtures, repeated values, and whether returned structures can be rendered clearly. |
+| API and validation | Andrew | `lib/validation.js`, calculation routes in `server.js`, calculation/API checks in `test/` | Shawn checks field errors and response shapes against the interface. |
+| Statistics | Andrew | Define and verify equivalent resistance, percentage error, precision, and statistic explanations; review the displayed results | Shawn integrates the agreed statistics into result cards in `public/app.js` and page markup. |
+| Calculator interface | Shawn | `public/index.html`, `public/styles.css`, `public/app.js`; inputs, units, requests, results, loading/errors, responsive layout and accessibility | Andrew checks unit conversion, response handling, and stale-result behavior. |
+| Search and Filter | Shawn | Count/value/error controls, selection actions, reset behavior, and end-to-end filter acceptance checks | Andrew implements and verifies enforcement in the server; Shawn verifies every returned result honors the controls. |
+| Diagram rendering | Shawn | `public/diagram.js`; SVG layout, component labels, terminal connections, text alternatives | Andrew verifies that connectivity and component values match the circuit used for calculation. |
+| Technical documentation | Andrew | API, equations, limits, `docs/topology-coverage.md`, backend setup details | Shawn checks examples and follows the instructions. |
+| User-facing evidence | Shawn | User instructions, phone/laptop screenshots, `docs/demo-outline.md` | Andrew checks technical accuracy and contributes the server/statistics demonstration. |
+| Shared delivery | Both | Deployment verification, `TESTING.md`, `docs/codex-log.md`, final README review, demo recording | Each member records their own real evidence, reviews the other's feature, and writes/submits their own report. |
+
+File ownership is a coordination default, not an exclusive right to edit. Announce shared-file changes before starting; hand off edits rather than working on the same file simultaneously. Andrew coordinates `server.js` and dependency changes. Coordinate deployment configuration, README, AGENTS, and shared logs explicitly. Assign the deployment operator according to actual Vercel account access; do not infer account ownership from this split.
+
+### Phase-by-phase handoffs
+
+| Stage | Andrew's work | Shawn's work | Joint completion gate |
+| --- | --- | --- | --- |
+| Phases 0–2: foundation | Check local server/route behavior; explain the response path | Check browser request, visible states, and phone/laptop starter page | Verify the public page and greeting route together, record evidence, and confirm collaborator access. |
+| Before core implementation | Write the agreed request/response schema, error codes, circuit node shapes, units, and one worked response | Review the schema for form and SVG needs; identify any missing fields | Both agree on the contract before implementing dependent code. Keep examples labeled as fixtures until real server integration. |
+| Phases 3–4: core | Build bounded engine, coverage checks, validation, and calculation endpoint | Build target form, API client, basic result cards, and SVG renderer against the agreed fixtures | Replace development fixtures with real responses, independently check the circuits, and verify the deployed core before advanced features. |
+| Phase 5: advanced features | Lead Statistics and server enforcement of filters | Lead Search and Filter and presentation of agreed statistics | Both features work end to end on the deployed site and the evidence is recorded. |
+| Phase 6: refinement | Benchmark search, investigate API failures, verify precision and resource handling | Refine mobile layout, accessibility, diagram readability, and request-state handling | Cross-review calculations and diagram wiring; fix and retest material defects. |
+| Phases 7–8: acceptance/delivery | Execute API/math cases and explain backend/statistics in the video | Execute interface/filter/accessibility cases and explain frontend/filtering in the video | Finish all deployed evidence, share screenshots, record both speakers, and independently write and submit reports. |
+
+Parallel work happens within the current permitted stage. It does not bypass the deployed verification gates. If the engine or topology proof runs long, Shawn can help with independent fixtures and coverage verification after the interface skeleton is ready. If diagram rendering runs long, Andrew can help validate circuit-to-layout examples after the API is stable. Keep correctness and integration ahead of optional polish.
+
+### GitHub working agreement
+
+1. Start a small task from an up-to-date `main` in each collaborator's own checkout. Use a short-lived branch such as `andrew/calculation-engine` or `shawn/calculator-form`.
+2. Record the task's lead, files, acceptance criteria, and any dependency on the other person. Avoid bundling unrelated features into one branch.
+3. Commit and push coherent, checked work to that task branch throughout the task. Automatic pushes do not mean merging unfinished work into `main`.
+4. Open a pull request with the behavior change, relevant checks, and any pending deployed verification. Have the other member review before merging. Deployment evidence can be collected on an available preview or after merge; label which build was actually tested.
+5. Fetch and integrate current remote changes before pushing or merging. Resolve routine compatible changes without overwriting work; pause for a project decision if a conflict changes intended behavior. Never force push or use `git reset`.
+6. After merge, verify the resulting deployment as required by the phase, record its version/URL, and update the next task's starting point. Do not start the next gated stage on an unverified deployment.
+
+The immediate joint task is Phases 0–2: confirm access, run the starter, establish the public deployment once publishing is authorized, and verify its greeting request. Then agree on the concrete API/circuit contract before dividing core implementation. This planning update does not mark those tasks as executed.
 
 For every coherent milestone: run relevant checks, record actual evidence, commit only task files, fetch and inspect collaborator changes, integrate compatible work, push without force, and verify the resulting deployment when that phase requires it. Do not overwrite unrelated work. A deployment gate remains pending until observed even if the push succeeds.
 

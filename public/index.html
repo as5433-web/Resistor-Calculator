@@ -11,27 +11,28 @@
     <script src="/app.js" defer></script>
   </head>
   <body>
+    <div class="notebook-background" aria-hidden="true"><span></span><span></span><span></span></div>
     <main class="page-shell">
       <header class="page-header">
-        <p class="eyebrow">Electronics workbench</p>
-        <h1>Resistor Calculator</h1>
+        <p class="eyebrow">LJ AND SL ELECTRONICS</p>
+        <h1 aria-label="Resistor Calculator">Resistor <span class="calculator-word" aria-hidden="true">Ca<svg class="resistor-letter" viewBox="0 0 16 48" aria-hidden="true" focusable="false"><path d="M8 1 V9 L3 12 L13 17 L3 22 L13 27 L3 32 L8 35 V47"/></svg>culator</span></h1>
         <p class="intro">Build a resistance close to your target using values from your parts drawer.</p>
       </header>
 
+      <div class="workbench">
       <form id="calculator-form" novalidate>
         <section class="panel target-panel" aria-labelledby="target-heading">
           <div class="section-heading">
-            <span class="step">01</span>
             <div><h2 id="target-heading">Set your target</h2><p>Choose a resistance and the limits for each suggested circuit.</p></div>
           </div>
           <div class="field-grid">
             <div class="field">
               <label for="target-value">Target resistance</label>
               <div class="input-with-unit">
-                <input id="target-value" name="target" type="number" min="0.1" max="10000000" step="any" placeholder="1500" required>
+                <input id="target-value" name="target" type="number" min="0.2" max="10000000" step="any" placeholder="1500" required>
                 <select id="target-unit" aria-label="Target resistance unit"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select>
               </div>
-              <small>0.1 Ω to 10 MΩ</small>
+              <small>0.2 Ω to 10 MΩ</small>
             </div>
             <div class="field">
               <label for="max-resistors">Maximum resistors per circuit</label>
@@ -50,10 +51,9 @@
 
         <section class="panel catalog-panel" aria-labelledby="catalog-heading">
           <div class="section-heading">
-            <span class="step">02</span>
             <div><h2 id="catalog-heading">Choose available values</h2><p>Enabled values can be reused as often as needed in one circuit.</p></div>
           </div>
-          <div class="catalog-toolbar"><p id="selection-count" aria-live="polite">12 of 12 values selected</p><div class="toolbar-actions"><button type="button" class="text-button" id="select-all">Select all</button><button type="button" class="text-button" id="clear-all">Clear all</button></div></div>
+          <div class="catalog-toolbar"><p id="selection-count" aria-live="polite">16 of 16 values selected</p><div class="toolbar-actions"><button type="button" class="text-button" id="select-all">Select all</button><button type="button" class="text-button" id="clear-all">Clear all</button></div></div>
           <fieldset id="catalog-list" class="catalog-list"><legend class="visually-hidden">Permitted resistor values</legend></fieldset>
           <p class="field-error" id="catalog-error" hidden>Select at least one resistor value.</p>
         </section>
@@ -61,9 +61,17 @@
         <div class="form-actions"><button type="reset" class="secondary-button">Reset defaults</button><button type="submit" class="primary-button" id="calculate-button">Find circuits <span aria-hidden="true">→</span></button></div>
       </form>
       <section class="results panel" aria-labelledby="results-heading">
-        <div class="section-heading"><span class="step">03</span><div><h2 id="results-heading">Your results</h2><p id="result-message" role="status" aria-live="polite">Set your limits, then find circuits.</p></div></div>
+        <div class="section-heading"><div><h2 id="results-heading">Your results</h2><p id="result-message" role="status" aria-live="polite">Set your limits, then find circuits.</p></div></div>
+        <nav class="circuit-navigation" id="circuit-navigation" aria-label="Circuit schematics" hidden>
+          <p id="circuit-position" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="navigation-actions">
+            <button type="button" class="secondary-button" id="previous-circuit" aria-controls="results-list">Previous</button>
+            <button type="button" class="primary-button" id="next-circuit" aria-controls="results-list">Next circuit <span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </nav>
         <div id="results-list"></div>
       </section>
+      </div>
       <footer>Ideal nominal resistance calculations. Real resistor tolerance and power ratings are not modeled.</footer>
     </main>
   </body>
