@@ -800,3 +800,24 @@ provided. The public URL was `https://resistor-calculator-nu.vercel.app/`.
 | --- | --- | --- | --- | --- |
 | SH01 | Maximum-count filter | With only 1 kΩ enabled, target 2,000 Ω and 0% error, calculate with max 2, then max 1. | Max 2 returns a two-resistor series circuit; max 1 returns no match. | USER-REPORTED PASS: Shawn said both outcomes matched expectations. Exact displayed card details and build ID were not supplied. |
 | SH02 | Error-tolerance filter | With only 1 kΩ enabled, target 1,050 Ω and max 1, calculate at 5%, then at 4%. | The 5% allowance admits the 1 kΩ result (about 4.762% error); 4% returns no match. | USER-REPORTED PASS: Shawn said both outcomes matched expectations. Exact displayed card details and build ID were not supplied. |
+
+## Shawn-observed production boundary checks - December 17, 2026
+
+Manually exercised the public site at https://resistor-calculator-nu.vercel.app/.
+The fresh page showed the current 16-value catalog with all 16 values selected,
+maximum four resistors, and 5% maximum error by default. The deployed build SHA
+was not identified. These checks are limited to visible browser behavior; the
+DevTools Network request was not captured.
+
+| ID | Item | Steps | Expected | Actual / evidence |
+| --- | --- | --- | --- | --- |
+| SH03 | Defaults and catalog | Load the public page. | All 16 supported values selected; maximum count 4 and error 5%. | PASS: observed 16/16 selection, max 4 and 5% on fresh page. |
+| SH04 | Four repeated components at count limit | Enable only 1 kΩ; target 4,000 Ω, max 4, error 0%; calculate. | Exact 4-resistor series result at 4,000 Ω. | PASS: one qualifying circuit, 4,000 Ω, 0.000%, four 1 kΩ resistors in series. |
+| SH05 | Count limit excludes over-limit result | Keep target 4,000 Ω, only 1 kΩ and error 0%; set max 3; calculate. | No matching circuit. | PASS: no-match message; no result card. |
+| SH06 | Maximum supported error boundary | Only 1 kΩ; target 1,250 Ω, max 1, error 25%; calculate. | 1 kΩ qualifies at 20% error. | PASS: one result, 1,000 Ω and 20.000% error. |
+| SH07 | Just below required error | Keep target 1,250 Ω, max 1 and only 1 kΩ; change error to 19%; calculate. | No matching circuit. | PASS: no-match message; no result card. |
+
+These manual observations do not replace the pending deployed API suite, phone
+and laptop layout checks, topology coverage, or request/response evidence in
+DevTools. The page served the 16-value interface during this visit; the exact
+deployed source revision remains unverified.
