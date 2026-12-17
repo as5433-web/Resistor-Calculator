@@ -14,6 +14,9 @@ supplied by the user on December 17. The initial unauthenticated request returne
 decoded. The recording is 6:22 at 1920×1200 with an audio track. See the
 [timestamped visual review](demo-review.md). The review could inspect frames,
 but could not listen to narration or confirm both speakers.
+The user subsequently accepted the video as final ("video is fine") and asked
+to begin the report. Video acceptance is user-confirmed; the frame-review
+limitations remain part of the historical evidence.
 
 ## Verified evidence available
 
@@ -34,11 +37,8 @@ Earlier deployment-status evidence remains in TESTING.md.
 
 ## Finish before submission
 
-- Check browser playback and audio while signed out. Unauthenticated download
-  and frame decoding now pass. Confirm both members speak, explain users/purpose
-  and the displayed code, and show the server's JSON response in DevTools as
-  well as the request payload. The sampled frames confirm the deployed URL,
-  main flow, invalid target, filters, statistics and source code; see the review.
+- Video accepted by the user on December 17. Use the supplied Drive link in
+  the individual reports and retain the timestamped review as supporting evidence.
 - Save actual phone and laptop screenshots for both reports, with viewport or
   device details. Include controls, a readable schematic/statistics/equation,
   and a DevTools request/response capture. No browser was connected during this
@@ -60,6 +60,11 @@ Earlier deployment-status evidence remains in TESTING.md.
   current deadline in Canvas. Supplied course deadline: December 21, 11:59 PM.
 
 ## Individual report checklist
+
+Andrew's working draft: [andrew-final-report-draft.md](andrew-final-report-draft.md).
+Andrew confirmed leading the engine, API/server validation, Statistics and
+backend testing, and covering the intro, intended users, software and visuals
+in the video. The draft still needs his own wording/review and report screenshots.
 
 Each student writes and submits their own prose. Shared screenshots, diagrams
 and test evidence may be used. Start each report with repository URL,

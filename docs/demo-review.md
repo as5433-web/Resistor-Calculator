@@ -1,5 +1,9 @@
 # Demo recording visual review — December 17, 2026
 
+Subsequent user decision: "video is fine, lets start the project report".
+The video is accepted by the user. The findings below preserve what the agent
+could independently inspect and do not reopen the user's acceptance decision.
+
 Video: [Google Drive recording](https://drive.google.com/file/d/1G9nfOX2q_c0fNp-o7hRlHnWCTSDgb5BI/view?usp=sharing).
 
 The first unauthenticated request returned 401. After the user resent the link,
